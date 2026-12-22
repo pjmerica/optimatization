@@ -1,0 +1,34 @@
+issue,name,position,player_id,picks,note
+unmatched_adp_name,Bryce Love,,,2180,
+unmatched_adp_name,Ryquell Armstead,,,1989,
+unmatched_adp_name,Tyrell Williams,,,1238,
+unmatched_adp_name,Derrius Guice,,,1093,
+unmatched_adp_name,Jalen Hurd,,,889,
+unmatched_adp_name,Josh Gordon,,,448,
+unmatched_adp_name,Damien Williams,,,324,
+unmatched_adp_name,Phillip Dorsett,,,189,
+unmatched_adp_name,Devin Funchess,,,168,
+unmatched_adp_name,Eno Benjamin,,,119,
+unmatched_adp_name,Albert Wilson,,,64,
+unmatched_adp_name,Josh Oliver,,,19,
+unmatched_adp_name,Marquise Goodwin,,,11,
+unmatched_adp_name,John Kelly,,,9,
+unmatched_adp_name,Paul Richardson,,,4,
+unmatched_adp_name,Kelvin Harmon,,,4,
+unmatched_adp_name,Marqise Lee,,,2,
+unmatched_adp_name,Isaiah Coulter,,,2,
+unmatched_adp_name,Cody Latimer,,,1,
+unmatched_adp_name,Delanie Walker,,,1,
+unmatched_adp_name,Jacob Eason,,,1,
+unmatched_adp_name,Jordan Love,,,1,
+unmatched_adp_name,Jordan Thomas,,,1,
+unmatched_adp_name,John Ursua,,,1,
+unmatched_adp_name,Rodney Anderson,,,1,
+unmatched_adp_name,Matt LaCosse,,,1,
+unmatched_adp_name,Shelton Gibson,,,1,
+unmatched_adp_name,Thaddeus Moss,,,1,
+check_match,Phillip Walker,QB,00-0033275,1,last+initial+pos
+top_week17_not_draftable,Antonio Williams,RB,00-0036188,0,20.80 pts
+top_week17_not_draftable,Mason Rudolph,QB,00-0034771,0,19.70 pts
+top_weeks15_17_not_draftable,Myles Gaskin,RB,00-0035311,0,47.10 pts
+top_season_not_draftable,James Robinson,RB,00-0035831,0,225.90 pts

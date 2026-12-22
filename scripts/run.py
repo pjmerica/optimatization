@@ -1,0 +1,145 @@
+"""Run the best-possible-draft search ("the sim").
+
+One case = season x ADP mode x rule x draft slot x objective. Each answer is re-checked with the
+plain lineup scorer and draft-legality check in bbteams/lineup.py before it is written.
+Finished cases are skipped, so the run can be stopped and restarted at any time.
+
+  py scripts/run.py --seasons 2021 --slots 1 --objectives week17        # one quick case
+  py scripts/run.py                                                     # everything
+  py scripts/run.py --workers 4                                         # in parallel
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from functools import lru_cache
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import pandas as pd  # noqa: E402
+
+from bbteams.build import ALWAYS, load_problem, season_dir  # noqa: E402
+from bbteams.config import (ADP_MODES, OBJECTIVES, RESULTS, ROUNDS, RULES, SEASONS, TEAMS,  # noqa: E402
+                            WEEKS, adp_source, picks_for_slot)
+from bbteams.lineup import assign_picks, best_lineup, is_draftable  # noqa: E402
+from bbteams.model import solve  # noqa: E402
+
+
+@lru_cache(maxsize=8)
+def problem(season: int, mode: str):
+    return load_problem(season, mode)
+
+
+@lru_cache(maxsize=8)
+def names(season: int) -> dict:
+    p = pd.read_parquet(season_dir(season) / "players.parquet")
+    return dict(zip(p.player_id, p.name))
+
+
+def out_path(season, mode, rule, slot, obj) -> Path:
+    return RESULTS / str(season) / f"{mode}_{rule}" / f"{obj}_slot{slot:02d}.json"
+
+
+def run_case(season: int, mode: str, rule: str, slot: int, obj: str, time_limit: float | None) -> dict:
+    prob = problem(season, mode)
+    picks = picks_for_slot(slot)
+    stages = OBJECTIVES[obj]
+    slack = RULES[rule]
+    sol = solve(prob, picks, stages, slack=slack, time_limit=time_limit)
+    R = sol.roster
+    day_adp = prob.adp[sol.day]
+
+    # independent re-check -----------------------------------------------------------------
+    assert all(day_adp[j] > 0 for j in R), "roster uses a player outside the pool that day"
+    assert is_draftable([float(day_adp[j]) for j in R], picks, slack), "roster is not draftable"
+    weekly, lineups = {}, {}
+    for w in WEEKS:
+        tot, chosen = best_lineup([(prob.ids[j], prob.pos[j], float(prob.pts[w][j])) for j in R])
+        weekly[w] = round(tot, 2)
+        lineups[w] = chosen
+    exact = [round(sum(weekly[w] for w in ws), 2) for ws in stages]
+    diffs = [round(e - v, 2) for e, v in zip(exact, sol.stage_values)]
+    # the solver may leave a slot empty rather than start a negative score; the exact score
+    # can then be lower. Anything else would be a bug.
+    assert all(d <= 0.011 for d in diffs), f"exact score above solver value: {diffs}"
+
+    nm = names(season)
+    by_pid = {prob.ids[j]: j for j in R}
+    roster = []
+    for pick, pid in assign_picks([(prob.ids[j], float(day_adp[j])) for j in R], picks):
+        j = by_pid[pid]
+        a = float(day_adp[j])
+        rnd = (pick - 1) // TEAMS + 1
+        roster.append({
+            "pick": pick, "round": rnd, "player_id": pid, "name": nm.get(pid, pid), "pos": prob.pos[j],
+            "adp": None if a >= ALWAYS else round(a, 2),
+            "points": {w: round(float(prob.pts[w][j]), 2) for w in WEEKS},
+            "started": [w for w in WEEKS if any(p == pid for p, _ in lineups[w])],
+        })
+    empty = ROUNDS - len(R)
+    return {
+        "season": season, "adp_mode": mode, "rule": rule, "slot": slot, "objective": obj,
+        "adp_source": adp_source(season), "draft_day": prob.days[sol.day],
+        "stages": stages, "stage_values": exact, "solver_values": [round(v, 2) for v in sol.stage_values],
+        "weekly": weekly, "season_total": round(sum(weekly.values()), 2),
+        "roster": roster, "open_picks": empty,
+        "open_picks_note": "any available player; they add nothing in weeks 1-17" if empty else "",
+        "status": sol.status, "mip_gaps": sol.gaps, "seconds": round(sol.seconds, 1),
+    }
+
+
+def _task(args):
+    season, mode, rule, slot, obj, tl = args
+    t = time.time()
+    res = run_case(season, mode, rule, slot, obj, tl)
+    p = out_path(season, mode, rule, slot, obj)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps(res, indent=1))
+    tmp.replace(p)
+    return args, time.time() - t, res["stage_values"]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seasons", type=int, nargs="*", default=SEASONS)
+    ap.add_argument("--modes", nargs="*", default=list(ADP_MODES))
+    ap.add_argument("--rules", nargs="*", default=list(RULES))
+    ap.add_argument("--slots", type=int, nargs="*", default=list(range(1, TEAMS + 1)))
+    ap.add_argument("--objectives", nargs="*", default=list(OBJECTIVES))
+    ap.add_argument("--workers", type=int, default=1)
+    ap.add_argument("--time-limit", type=float, default=None, help="seconds per solver stage")
+    ap.add_argument("--redo", action="store_true", help="re-run finished cases")
+    a = ap.parse_args()
+
+    tasks = []
+    for s in a.seasons:
+        if not (season_dir(s) / "players.parquet").exists():
+            print(f"{s}: no data yet - run scripts/get_data.py --seasons {s}")
+            continue
+        for mode in a.modes:
+            if mode == "fluid" and adp_source(s) == "ffc":
+                continue                         # FFC gives one final ADP only
+            for rule in a.rules:
+                for obj in a.objectives:
+                    for slot in a.slots:
+                        if a.redo or not out_path(s, mode, rule, slot, obj).exists():
+                            tasks.append((s, mode, rule, slot, obj, a.time_limit))
+    print(f"{len(tasks)} cases to run")
+    if a.workers <= 1:
+        for t in tasks:
+            args, sec, vals = _task(t)
+            print(f"{args[:5]}  {vals}  {sec:.1f}s", flush=True)
+    else:
+        with ProcessPoolExecutor(a.workers) as ex:
+            for f in as_completed([ex.submit(_task, t) for t in tasks]):
+                args, sec, vals = f.result()
+                print(f"{args[:5]}  {vals}  {sec:.1f}s", flush=True)
+
+
+if __name__ == "__main__":
+    main()

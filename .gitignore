@@ -1,0 +1,12 @@
+# raw downloads (nflverse, Underdog BBM dumps, FFC): re-fetched by scripts/get_data.py
+data/raw/
+*.part
+# per-file intermediates of the BBM reduce step
+data/processed/adp/parts/
+data/processed/*_log.txt
+*.log
+
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
