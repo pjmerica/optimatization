@@ -12,8 +12,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
+
+# numpy's BLAS reserves memory for every core (about 530 MB a process on an 8-core machine);
+# one thread needs about 80 MB and the solver does not use BLAS threads anyway.
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from functools import lru_cache
 from pathlib import Path

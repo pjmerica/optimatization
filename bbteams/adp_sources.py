@@ -25,7 +25,7 @@ def _weighted_median(values: np.ndarray, weights: np.ndarray) -> float:
     return float(v[np.searchsorted(c, c[-1] / 2.0)])
 
 
-def reduce_bbm_file(path: Path, chunksize: int = 2_000_000):
+def reduce_bbm_file(path: Path, chunksize: int = 500_000):
     """Stream one pick-by-pick CSV; return (adp_counts, pick_counts) aggregated by day and player.
     Only counts are kept: no draft, entry or user ids, no usernames."""
     head = pd.read_csv(path, nrows=0).columns
@@ -121,24 +121,48 @@ def _bbm1_adp(g: pd.DataFrame) -> pd.DataFrame:
 FFC_TEAM = {"JAC": "JAX", "LAR": "LA", "STL": "STL", "SD": "SD", "OAK": "OAK", "WSH": "WAS"}
 
 
+# FFC's archive for a year is only its last day or two of mock drafts, and one format's list can have
+# holes: 2012 PPR lists 92 players and misses Jimmy Graham, Marshawn Lynch and Adrian Peterson, who
+# are in 2012 standard. A player missing from the season's format takes his ADP from the nearest
+# other format, in this order; `fill_from` records it ("" = the season's own format).
+FFC_FILL = {"standard": ["ppr", "half-ppr"], "ppr": ["half-ppr", "standard"], "half-ppr": ["ppr", "standard"]}
+
+
+def _ffc_list(fmt: str, season: int) -> pd.DataFrame | None:
+    js = get_json(f"https://fantasyfootballcalculator.com/api/v1/adp/{fmt}",
+                  {"teams": 12, "year": season, "position": "all"})
+    if js.get("status") != "Success" or not js.get("players"):
+        return None
+    d = pd.DataFrame(js["players"])
+    d = d[d.position.isin(["QB", "RB", "WR", "TE"])]
+    meta = js["meta"]
+    return pd.DataFrame({
+        "date": meta["end_date"], "name": d.name, "position": d.position,
+        "src_id": d.player_id.astype(str), "n": d.times_drafted, "adp": d.adp,
+        "pick_mean": d.adp, "team": d.team.replace(FFC_TEAM), "high": d.high, "low": d.low,
+        "format": fmt, "ffc_drafts": meta["total_drafts"], "fill_from": "",
+    })
+
+
 def ffc_final(season: int) -> pd.DataFrame:
     out = ADP_DIR / f"ffc_{season}.parquet"
     if out.exists():
         return pd.read_parquet(out)
+    from .names import key
     fmt = ffc_format(season)
-    js = get_json(f"https://fantasyfootballcalculator.com/api/v1/adp/{fmt}",
-                  {"teams": 12, "year": season, "position": "all"})
-    if js.get("status") != "Success" or not js.get("players"):
-        raise RuntimeError(f"FFC {fmt} {season}: {js.get('errors') or 'no players'}")
-    d = pd.DataFrame(js["players"])
-    d = d[d.position.isin(["QB", "RB", "WR", "TE"])]
-    meta = js["meta"]
-    d = pd.DataFrame({
-        "date": meta["end_date"], "name": d.name, "position": d.position,
-        "src_id": d.player_id.astype(str), "n": d.times_drafted, "adp": d.adp,
-        "pick_mean": d.adp, "team": d.team.replace(FFC_TEAM), "high": d.high, "low": d.low,
-        "format": fmt, "ffc_drafts": meta["total_drafts"],
-    })
+    d = _ffc_list(fmt, season)
+    if d is None:
+        raise RuntimeError(f"FFC {fmt} {season}: no players")
+    for other in FFC_FILL[fmt]:
+        o = _ffc_list(other, season)
+        if o is None:
+            continue
+        have_id = set(d.src_id)
+        have_name = set(zip(d.name.map(key), d.position))
+        new = ~o.src_id.isin(have_id) & ~pd.Series([k in have_name for k in zip(o.name.map(key), o.position)],
+                                                    index=o.index)
+        add = o[new].assign(date=d.date.iloc[0], fill_from=other)   # one day for the whole list
+        d = pd.concat([d, add], ignore_index=True)
     out.parent.mkdir(parents=True, exist_ok=True)
     d.to_parquet(out)
     return d

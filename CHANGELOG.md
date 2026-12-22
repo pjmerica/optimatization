@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-22 (evening): first run, GitHub, the page
+
+- Published at github.com/pjmerica/optimatization (owner: new repo, public). Raw downloads are not
+  committed (`.gitignore`); processed ADP, points and results are.
+- **FFC gaps fixed.** The first 2012 week-17 team had Adrian Peterson, Marshawn Lynch and Jimmy
+  Graham as "not in ADP list", i.e. free at any pick: FFC's 2012 PPR list has 92 players. Missing
+  players now take their ADP from FFC's other formats (`FFC_FILL`, test `tests/test_ffc_fill.py`).
+  2010-2013 and 2017-2019 changed and were re-run; 2008-2009 and 2014-2016 are byte-identical.
+- **Memory.** The first run (6 workers plus the 2022-2025 download) ran the PC out of commit
+  memory (it had ~3 GB free) and crashed both jobs. numpy's BLAS is now one thread per process
+  (530 MB -> 80 MB) and the BBM reduce step reads 500,000 rows at a time (was 2,000,000).
+- 2022 built (BBM III). Aliases: Jody Fortson = Joseph Fortson, Zonovan Knight = Bam Knight.
+- The page: `docs/index.html` + `scripts/site.py` (GitHub Pages from `docs/`).
+
 ## 2026-12-22
 
 - Project started. Owner decisions: targets week 17, weeks 15-17 and full season (weeks 1-17);

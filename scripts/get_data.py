@@ -11,8 +11,12 @@ After each season, read data/processed/season_{season}/review.csv.
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import time
+
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):   # see scripts/run.py
+    os.environ.setdefault(_v, "1")
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))

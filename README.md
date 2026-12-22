@@ -7,6 +7,8 @@ player still available at that pick according to ADP.
 Answered for every season 2008-2025 (2026 once week 17 is played), all 12 draft slots, three
 targets, two ADP modes and two availability rules.
 
+**See the teams: https://pjmerica.github.io/optimatization/** (built from `results/` by `scripts/site.py`).
+
 ## Decisions (owner, 2026-12-22)
 
 | Question | Decision |
@@ -50,6 +52,12 @@ Weekly stats: nflverse `stats_player_week_{season}.csv`.
 | 2018-2019 | Fantasy Football Calculator half-PPR mock drafts, 12 teams | Their final ADP | - | FFC list, plus anyone on a 53-man roster or reserve list in his team's first game week, with ADP "undrafted" (available at any pick). Practice squads are left out: nflverse barely records them before ~2016, and no BBM II team ever drafted Cyril Grayson, a practice-squad player |
 | 2010-2017 | FFC **PPR** (no half-PPR before 2018) | as above | - | as above |
 | 2008-2009 | FFC **standard** scoring (no PPR before 2010) | as above | - | as above |
+
+FFC's archive for a year holds only its last day or two of mock drafts, and one format's list can
+have holes: 2012 PPR lists 92 players and misses Jimmy Graham, Marshawn Lynch and Adrian Peterson.
+A player missing from the season's format takes his ADP from FFC's other formats (half-PPR, then
+PPR, then standard; column `fill_from` in `data/processed/adp/ffc_{season}.parquet`). Filled:
+2012 47 players, 2017 16, 2013 12 (Le'Veon Bell), 2019 6, 2011 4, 2010 and 2018 one each.
 | 2026 (BBM VII) | **Not set up.** Underdog has not released BBM VII picks yet. FFC has a 2026 half-PPR list | - | - | - |
 
 Seasons before 2021 had 16 games; "week 17" there is the last regular-season week (BBM I's final was
@@ -77,6 +85,7 @@ HiGHS (`bbteams/model.py`):
 py scripts/get_data.py --seasons 2022 2023 2024 2025   # Underdog downloads: 1.9, 4.8, 5.2, 5.1 GB
 py scripts/run.py --workers 4                          # every case; finished cases are skipped
 py scripts/report.py                                   # results/summary.csv and results/REPORT.md
+py scripts/site.py                                     # docs/teams_data.js for the page
 py -m pytest                                           # tests
 ```
 
@@ -88,6 +97,10 @@ py -m pytest                                           # tests
   `--objectives week17 weeks15_17 season`, `--workers`, `--redo`.
 - Timing (2021, one core): final ADP 1.5-4 s a case; fluid 2-4 s for week 17 and weeks 15-17,
   about 80 s for the full season. Whole run: about 5 hours on one core.
+- Memory: both scripts limit numpy's BLAS to one thread. With its default (a buffer per core) each
+  process committed about 530 MB on an 8-core machine and a 6-worker run ran the PC out of memory;
+  now it is about 80 MB a process before data, 150-250 MB while solving. The reduce step reads
+  500,000 CSV rows at a time.
 
 Results: `results/{season}/{mode}_{rule}/{target}_slot{NN}.json` with the 18 picks (round, pick, ADP),
 every player's weekly points, the weeks each one started and the draft day (fluid).
@@ -96,8 +109,10 @@ every player's weekly points, the weeks each one started and the draft day (flui
 
 - ADP is an average: a real draft can go either way. The +1 round rule shows how much that matters.
 - 2020 ADP is estimated from rounds (to within about half a round).
-- 2008-2019 ADP comes from FFC mock drafts (not best ball, 15 rounds, PPR or standard before
-  2018), and anyone on a week-1 roster counts as draftable.
+- 2008-2019 ADP comes from FFC mock drafts (not best ball, PPR or standard before 2018), taken in
+  the last day or two before the season. Their lists end around pick 160, so in rounds 14-18 every
+  unlisted player on a week-1 roster counts as available (shown as "not in ADP list"); in an
+  18-round draft some of them would have gone before those picks.
 - Weekly points use nflverse's final stats; Underdog occasionally kept a pre-correction number
   (seen only in 2022, at most 2 points).
 - Final-ADP pool: a player nobody drafted in the last 7 days of BBM is treated as not draftable.

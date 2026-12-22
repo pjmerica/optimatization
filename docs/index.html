@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Best possible Best Ball teams</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #fff; --ink: #1d1f23; --muted: #6b7079; --line: #e3e4e8;
+    --accent: #2457c5; --accent-soft: #e8eefb; --on: #dff3e4; --on-ink: #135c2a; --tgt: #fff6dc;
+    --qb: #b3262f; --rb: #1f7a3d; --wr: #2457c5; --te: #b8650f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 22px 28px 8px; max-width: 1400px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); max-width: 900px; }
+  .sub a { color: var(--accent); }
+  .bar { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .controls { max-width: 1400px; margin: 0 auto; padding: 10px 28px; display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; }
+  .group { display: flex; align-items: center; gap: 8px; }
+  .group > span { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--card); }
+  .seg button { border: 0; background: none; padding: 6px 11px; font: inherit; cursor: pointer; color: var(--ink); }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.sel { background: var(--accent); color: #fff; }
+  .seg button:disabled { color: #b5b8bf; cursor: not-allowed; }
+  select { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+  main { max-width: 1400px; margin: 0 auto; padding: 16px 28px 40px; display: grid; gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .card h2 { font-size: 17px; margin: 0 0 4px; }
+  .meta { color: var(--muted); margin-bottom: 10px; }
+  .stages { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+  .stage { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  .stage b { font-size: 18px; display: block; font-variant-numeric: tabular-nums; }
+  .stage small { color: var(--muted); }
+  .stage.main { background: var(--accent-soft); border-color: #c7d5f5; }
+  .slots { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px; }
+  .slots button { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 5px 8px; cursor: pointer;
+                  font: inherit; min-width: 74px; text-align: left; }
+  .slots button small { display: block; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .slots button.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .slots button.best small { color: var(--on-ink); font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 5px 7px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--card); }
+  td.l, th.l { text-align: left; }
+  th.tgt { background: var(--tgt); color: var(--ink); }
+  td.wk { font-size: 12.5px; color: #9aa0aa; min-width: 40px; }
+  td.wk.on { background: var(--on); color: var(--on-ink); font-weight: 600; }
+  td.wk.tgt { box-shadow: inset 0 0 0 1px #f0d68a; }
+  tfoot td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 0; }
+  .pos { display: inline-block; min-width: 28px; text-align: center; border-radius: 5px; color: #fff; font-size: 11.5px; font-weight: 700; padding: 1px 4px; }
+  .QB { background: var(--qb); } .RB { background: var(--rb); } .WR { background: var(--wr); } .TE { background: var(--te); }
+  .muted { color: var(--muted); }
+  .over tr.sel td { background: var(--accent-soft); }
+  .over tbody tr { cursor: pointer; }
+  .over tbody tr:hover td { background: #f1f3f7; }
+  .over td.cur, .over th.cur { box-shadow: inset 2px 0 0 var(--accent); }
+  .note { color: var(--muted); font-size: 13px; }
+  .note p { margin: 6px 0; }
+  .empty { color: var(--muted); padding: 20px 0; }
+  @media (max-width: 700px) { header, .controls, main { padding-left: 12px; padding-right: 12px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Best possible Best Ball teams</h1>
+  <div class="sub">The best 18-man roster anyone could have drafted from each slot of a 12-team, 18-round snake draft,
+    taking every player at a pick his ADP allowed, scored with hindsight using Underdog's half-PPR scoring and
+    best-ball lineup (QB, 2 RB, 3 WR, TE, FLEX). Every team is the proven optimum (exact integer program), re-checked by a
+    separate lineup scorer. <a href="https://github.com/pjmerica/optimatization">Code and method</a>.</div>
+</header>
+<div class="bar"><div class="controls">
+  <div class="group"><span>Target</span><div class="seg" id="obj"></div></div>
+  <div class="group"><span>ADP</span><div class="seg" id="mode"></div></div>
+  <div class="group"><span>Rule</span><div class="seg" id="rule"></div></div>
+  <div class="group"><span>Season</span><select id="season"></select></div>
+</div></div>
+<main>
+  <section class="card" id="team"></section>
+  <section class="card">
+    <h2>Every season</h2>
+    <div class="meta" id="overMeta"></div>
+    <div class="scroll"><table class="over" id="over"></table></div>
+  </section>
+  <section class="card note">
+    <h2>How to read this</h2>
+    <p><b>Target.</b> Week 17 is the Best Ball Mania final (BBM I's final was week 16; week 17 is used for every season). Ties in
+      week 17 are broken by weeks 15-16, then weeks 1-14; ties in weeks 15-17 by weeks 1-14. "Full season" stops at week 17.</p>
+    <p><b>ADP.</b> Final = the last ADP before the season. Fluid = the best single draft day of the tournament, using that day's ADP
+      (Underdog seasons only; earlier seasons have one final ADP).</p>
+    <p><b>Rule.</b> Strict = every player is taken at or before his ADP. Can fall 1 round = a player can also be taken up to 12 picks after
+      his ADP. Taking a player earlier than his ADP is always allowed.</p>
+    <p><b>Table.</b> Green = in that week's best lineup. Yellow column headers = the target weeks. "Not in ADP list" = a player on a
+      week-1 roster that the ADP source never listed (FFC seasons), so he was free at any pick.</p>
+    <p id="built"></p>
+  </section>
+</main>
+<script src="teams_data.js"></script>
+<script>
+const B = window.BB || {seasons: {}, cases: 0, built: ""};
+const WEEKS = Array.from({length: 17}, (_, i) => i + 1);
+const OBJ = {
+  week17: {label: "Week 17", weeks: [17], stages: ["Week 17", "Weeks 15-16 (tiebreak)", "Weeks 1-14 (tiebreak)"]},
+  weeks15_17: {label: "Weeks 15-17", weeks: [15, 16, 17], stages: ["Weeks 15-17", "Weeks 1-14 (tiebreak)"]},
+  season: {label: "Full season", weeks: WEEKS, stages: ["Weeks 1-17"]},
+};
+const MODES = {final: "Final", fluid: "Fluid"};
+const RULES = {strict: "Strict", fall1: "Can fall 1 round"};
+const SETTINGS = [["final", "strict"], ["fluid", "strict"], ["final", "fall1"], ["fluid", "fall1"]];
+const seasons = Object.keys(B.seasons).sort();
+const st = {obj: "week17", mode: "final", rule: "strict", season: seasons[seasons.length - 1], slot: null};
+
+const escH = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const f1 = x => (Math.round(x * 10) / 10).toFixed(1);
+const f2 = x => x.toFixed(2);
+const cmp = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) { const d = (a[i] || 0) - (b[i] || 0); if (Math.abs(d) > 0.004) return d; } return 0; };
+const fluidOk = s => B.seasons[s] && B.seasons[s].source !== "ffc";
+
+function cases(season, mode, rule, obj) {
+  const S = B.seasons[season];
+  return (S && S.cases[`${mode}_${rule}|${obj}`]) || {};
+}
+function bestSlot(cs) {
+  let best = null;
+  for (const [slot, c] of Object.entries(cs)) if (!best || cmp(c.v, cs[best].v) > 0) best = slot;
+  return best;
+}
+function pickLabel(p) { return `${Math.floor((p - 1) / 12) + 1}.${String((p - 1) % 12 + 1).padStart(2, "0")}`; }
+
+function seg(id, opts, key) {
+  const el = document.getElementById(id);
+  el.innerHTML = Object.entries(opts).map(([k, v]) =>
+    `<button data-k="${k}" class="${st[key] === k ? "sel" : ""}" ${id === "mode" && k === "fluid" && !fluidOk(st.season) ? "disabled title='One final ADP only for this season'" : ""}>${escH(typeof v === "string" ? v : v.label)}</button>`).join("");
+  el.onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return; st[key] = b.dataset.k; st.slot = null; render(); };
+}
+
+function renderTeam() {
+  const el = document.getElementById("team");
+  const S = B.seasons[st.season];
+  if (!S) { el.innerHTML = `<div class="empty">No results yet.</div>`; return; }
+  const cs = cases(st.season, st.mode, st.rule, st.obj);
+  const best = bestSlot(cs);
+  const slot = st.slot && cs[st.slot] ? st.slot : best;
+  const O = OBJ[st.obj];
+  const head = `<h2>${st.season}: best ${escH(O.label.toLowerCase())} team · ${MODES[st.mode]} ADP, ${RULES[st.rule].toLowerCase()}</h2>`;
+  if (!slot) {
+    const why = st.mode === "fluid" && !fluidOk(st.season) ? "This season has one final ADP only." : "Not run yet.";
+    el.innerHTML = head + `<div class="empty">${why}</div>`; return;
+  }
+  const c = cs[slot];
+  const tgt = new Set(O.weeks);
+  const slotBtns = Array.from({length: 12}, (_, i) => String(i + 1)).map(s => {
+    const x = cs[s];
+    return `<button data-s="${s}" class="${s === slot ? "sel" : ""} ${s === best ? "best" : ""}">Slot ${s}<small>${x ? f2(x.v[0]) : "not run"}</small></button>`;
+  }).join("");
+  const day = st.mode === "fluid" ? `Drafted on ${c.day}, using that day's ADP.` :
+    (S.source === "ffc" ? "Final ADP." : `Final ADP (${c.day}).`);
+  const stages = O.stages.map((lab, i) => `<div class="stage ${i === 0 ? "main" : ""}"><b>${f2(c.v[i])}</b><small>${escH(lab)}</small></div>`).join("")
+    + (st.obj !== "season" ? `<div class="stage"><b>${f2(c.tot)}</b><small>Weeks 1-17</small></div>` : "");
+  const weekly = WEEKS.map(w => 0);
+  const rows = c.r.map(([pid, pick, adp, started]) => {
+    const [name, pos, pts] = S.players[pid];
+    const on = new Set(started);
+    started.forEach(w => weekly[w - 1] += pts[w - 1]);
+    const tot = pts.reduce((a, b) => a + b, 0);
+    const cells = WEEKS.map(w => `<td class="wk ${on.has(w) ? "on" : ""} ${tgt.has(w) && O.weeks.length < 17 ? "tgt" : ""}">${f1(pts[w - 1])}</td>`).join("");
+    return `<tr><td class="l">${pickLabel(pick)} <span class="muted">(${pick})</span></td><td class="l">${escH(name)}</td>
+      <td class="l"><span class="pos ${escH(pos)}">${escH(pos)}</span></td>
+      <td>${adp == null ? '<span class="muted">not in ADP list</span>' : f1(adp)}</td>${cells}<td>${f1(tot)}</td><td>${started.length}</td></tr>`;
+  }).join("");
+  const wkHead = WEEKS.map(w => `<th class="${tgt.has(w) && O.weeks.length < 17 ? "tgt" : ""}">W${w}</th>`).join("");
+  const foot = `<tr><td class="l" colspan="4">Best-ball lineup</td>${weekly.map(x => `<td>${f1(x)}</td>`).join("")}<td>${f1(weekly.reduce((a, b) => a + b, 0))}</td><td></td></tr>`;
+  const open = c.open ? `<p class="note">${c.open} pick(s) left open: any available player, they add nothing in weeks 1-17.</p>` : "";
+  const notOpt = c.ok ? "" : `<p class="note">The solver hit its time limit on a stage: this is the best team found, not a proven optimum.</p>`;
+  el.innerHTML = head + `<div class="meta">${escH(S.note)}. ${escH(day)} Best slot: ${best}${slot !== best ? ` (showing slot ${slot})` : ""}.</div>
+    <div class="stages">${stages}</div><div class="slots" id="slotBtns">${slotBtns}</div>
+    <div class="scroll"><table><thead><tr><th class="l">Pick</th><th class="l">Player</th><th class="l">Pos</th><th>ADP</th>${wkHead}<th>Wk 1-17</th><th>Wks started</th></tr></thead>
+    <tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>${open}${notOpt}`;
+  document.getElementById("slotBtns").onclick = e => { const b = e.target.closest("button"); if (!b || !cs[b.dataset.s]) return; st.slot = b.dataset.s; render(); };
+}
+
+function renderOver() {
+  const O = OBJ[st.obj];
+  document.getElementById("overMeta").textContent = `Best ${O.label.toLowerCase()} score over the 12 slots, under each setting (best slot in brackets). Click a season to open it.`;
+  const head = `<thead><tr><th class="l">Season</th><th class="l">ADP source</th>${SETTINGS.map(([m, r]) =>
+    `<th class="${m === st.mode && r === st.rule ? "cur" : ""}">${MODES[m]} ADP · ${RULES[r].toLowerCase()}</th>`).join("")}</tr></thead>`;
+  const body = seasons.slice().reverse().map(s => {
+    const S = B.seasons[s];
+    const cells = SETTINGS.map(([m, r]) => {
+      const cs = cases(s, m, r, st.obj); const b = bestSlot(cs); const n = Object.keys(cs).length;
+      const txt = b ? `${f2(cs[b].v[0])} <span class="muted">(${b}${n < 12 ? `; ${n}/12 run` : ""})</span>` :
+        (m === "fluid" && S.source === "ffc" ? '<span class="muted">one ADP only</span>' : '<span class="muted">not run yet</span>');
+      return `<td class="${m === st.mode && r === st.rule ? "cur" : ""}">${txt}</td>`;
+    }).join("");
+    return `<tr data-s="${s}" class="${s === st.season ? "sel" : ""}"><td class="l"><b>${s}</b></td><td class="l muted">${escH(S.source === "ffc" ? "FFC" : S.source === "bbm1" ? "Underdog BBM I" : "Underdog BBM")}</td>${cells}</tr>`;
+  }).join("");
+  const t = document.getElementById("over");
+  t.innerHTML = head + `<tbody>${body}</tbody>`;
+  t.onclick = e => { const tr = e.target.closest("tr[data-s]"); if (!tr) return; st.season = tr.dataset.s; st.slot = null; if (!fluidOk(st.season)) st.mode = "final"; render(); window.scrollTo({top: 0, behavior: "smooth"}); };
+}
+
+function render() {
+  if (st.mode === "fluid" && !fluidOk(st.season)) st.mode = "final";
+  seg("obj", OBJ, "obj"); seg("mode", MODES, "mode"); seg("rule", RULES, "rule");
+  const sel = document.getElementById("season");
+  sel.innerHTML = seasons.slice().reverse().map(s => `<option ${s === st.season ? "selected" : ""}>${s}</option>`).join("");
+  sel.onchange = () => { st.season = sel.value; st.slot = null; render(); };
+  renderTeam(); renderOver();
+  history.replaceState(null, "", `#${st.season}/${st.obj}/${st.mode}_${st.rule}${st.slot ? "/" + st.slot : ""}`);
+}
+
+(function init() {
+  const [s, o, mr, sl] = decodeURIComponent(location.hash.slice(1)).split("/");
+  if (B.seasons[s]) st.season = s;
+  if (OBJ[o]) st.obj = o;
+  if (mr) { const [m, r] = mr.split("_"); if (MODES[m]) st.mode = m; if (RULES[r]) st.rule = r; }
+  if (sl) st.slot = sl;
+  document.getElementById("built").textContent = `${B.cases} cases. Built ${B.built}.`;
+  render();
+})();
+</script>
+</body>
+</html>

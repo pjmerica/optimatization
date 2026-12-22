@@ -109,8 +109,13 @@ def build(season: int, min_drafts_per_day: int = 10) -> None:
     adp = pd.DataFrame(NOT_IN_POOL, index=days, columns=pid_order)
     pos_of, picks_of, first_of, last_of = {}, {}, {}, {}
     for pid, g in ok.groupby("player_id"):
-        # one ADP value per day (if two source rows map here, the one with more picks wins)
-        g = g.sort_values("n").groupby("date").last()
+        # one ADP value per day (if two source rows map here, the one with more picks wins;
+        # for FFC a row from the season's own format beats one filled in from another format)
+        if "fill_from" in g:
+            g = g.assign(_own=g.fill_from.eq("")).sort_values(["_own", "n"])
+        else:
+            g = g.sort_values("n")
+        g = g.groupby("date").tail(1).set_index("date").sort_index()
         pos_of[pid] = ok[ok.player_id == pid].groupby("position").n.sum().idxmax()
         picks_of[pid] = int(g.n.sum()); first_of[pid] = g.index.min(); last_of[pid] = g.index.max()
         if src == "ffc":
