@@ -24,6 +24,12 @@ targets, two ADP modes and two availability rules.
 12 teams, 18 rounds, snake draft. Lineup each week: QB, 2 RB, 3 WR, TE, FLEX (RB/WR/TE), best
 lineup chosen automatically. Positions are Underdog's (Taysom Hill is a TE).
 
+nflverse files each player at his latest position, so a player who later moved to defence, or a
+two-way player, loses his offensive points: Travis Hunter (2025, the most-drafted player in BBM VI)
+is a CB there, Jordan Thomas (a TE in 2018-2020) an LB. `data/position_overrides.csv` puts such a
+player back on offense for the season; every build lists new candidates in its review as
+`offense_under_other_position` (drafted names, and for 2008-2019 anyone on a week-1 roster on offense).
+
 | Stat | Points |
 |---|---|
 | Passing yard / TD / interception | 0.04 / 4 / -1 |

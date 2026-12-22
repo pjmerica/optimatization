@@ -14,9 +14,9 @@ import pandas as pd
 from . import adp_sources as srcs
 from .config import PROC, RAW, WEEKS, adp_source
 from .model import Problem
-from .names import match
+from .names import key, match
 from .net import download
-from .scoring import load_stats, weekly_points
+from .scoring import load_stats, underdog_points, weekly_points
 
 ROSTER_URL = "https://github.com/nflverse/nflverse-data/releases/download/weekly_rosters/roster_weekly_{season}.csv"
 NEAREST_DAYS = 7          # a player's ADP on a day = his ADP on the nearest day he was drafted, within a week
@@ -195,6 +195,22 @@ def build(season: int, min_drafts_per_day: int = 10) -> None:
             if pid not in pool:
                 c = cand.set_index("player_id").loc[pid]
                 rev.append((f"top_{label}_not_draftable", c["name"], c["position"], pid, 0, f"{s[pid]:.2f} pts"))
+    # scorers nflverse files at a defensive or other position (it keeps only a player's latest
+    # position) whom an ADP list or a week-1 roster has on offense: add to data/position_overrides.csv
+    st = load_stats(season)
+    st = st[(st.season_type == "REG") & (st.week <= WEEKS[-1]) & ~st.position.isin(["QB", "RB", "WR", "TE", "FB"])]
+    if len(st):
+        st = st.assign(points=underdog_points(st.copy()))
+        st = st.groupby(["player_id", "player_display_name", "position"]).points.sum().reset_index()
+        st = st[(st.points != 0) & ~st.player_id.isin(pool)]
+        un_picks = un.assign(k=un.name.map(key)).groupby("k").n.sum()
+        on_roster = set(week1_roster(season).gsis_id) if src == "ffc" else set()
+        for r in st.itertuples(index=False):
+            k = key(r.player_display_name)
+            if k in un_picks.index or r.player_id in on_roster:
+                why = "unmatched ADP name" if k in un_picks.index else "week-1 roster on offense"
+                rev.append(("offense_under_other_position", r.player_display_name, r.position, r.player_id,
+                            int(un_picks.get(k, 0)), f"{r.points:.1f} pts; {why}"))
     pd.DataFrame(rev, columns=["issue", "name", "position", "player_id", "picks", "note"]).to_csv(out / "review.csv", index=False)
 
 

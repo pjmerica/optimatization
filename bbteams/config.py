@@ -48,6 +48,9 @@ SCORE_FUMBLE_RECOVERY_TDS = True
 # 2022 week 17 Bills-Bengals game: suspended in the 1st quarter, Underdog counted those stats,
 # nflverse has none.
 POINTS_OVERRIDES = DATA / "points_overrides.csv"
+# A player's position for one season when nflverse files him elsewhere (season, player_id, position, note).
+# build.py's review lists candidates: check "offense_under_other_position" after each build.
+POSITION_OVERRIDES = DATA / "position_overrides.csv"
 
 # Objectives: a list of stages, solved lexicographically (stage 2 only breaks ties of stage 1, ...).
 # User 2026-12-22: week 17 ties broken by the other playoff rounds, then the regular season.

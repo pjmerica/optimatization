@@ -8,10 +8,17 @@
   Graham as "not in ADP list", i.e. free at any pick: FFC's 2012 PPR list has 92 players. Missing
   players now take their ADP from FFC's other formats (`FFC_FILL`, test `tests/test_ffc_fill.py`).
   2010-2013 and 2017-2019 changed and were re-run; 2008-2009 and 2014-2016 are byte-identical.
+  2012's best week-17 team (final ADP, strict) went from 245.24 with three free stars to 237.82.
 - **Memory.** The first run (6 workers plus the 2022-2025 download) ran the PC out of commit
   memory (it had ~3 GB free) and crashed both jobs. numpy's BLAS is now one thread per process
   (530 MB -> 80 MB) and the BBM reduce step reads 500,000 rows at a time (was 2,000,000).
-- 2022 built (BBM III). Aliases: Jody Fortson = Joseph Fortson, Zonovan Knight = Bam Knight.
+- 2022-2025 built (BBM III-VI). Aliases: Jody Fortson = Joseph Fortson (any position: Underdog had
+  him at WR in 2021, TE from 2022), Zonovan Knight = Bam Knight, Nathan Carter = Nate Carter.
+- **Positions.** Travis Hunter (2025, 56,044 BBM VI picks) was missing: nflverse files him as a CB,
+  and only QB/RB/WR/TE/FB stats were read. nflverse keeps a player's latest position, so Jordan
+  Thomas (TE 2018-2020, later LB) and five others in 2009-2019 had lost their offensive points too.
+  New `data/position_overrides.csv` and review check `offense_under_other_position` (it flags all
+  of them when the overrides are switched off). 2009, 2011, 2018-2021 and 2025 re-run.
 - The page: `docs/index.html` + `scripts/site.py` (GitHub Pages from `docs/`).
 
 ## 2026-12-22

@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import pandas as pd
 
-from .config import (LAST_WEEK, POINTS_OVERRIDES, RAW, SCORE_FUMBLE_RECOVERY_TDS, SCORE_SPECIAL_TEAMS_TDS,
-                     SCORING)
+from .config import (LAST_WEEK, POINTS_OVERRIDES, POSITION_OVERRIDES, RAW, SCORE_FUMBLE_RECOVERY_TDS,
+                     SCORE_SPECIAL_TEAMS_TDS, SCORING)
 from .net import download
 
 STATS_URL = "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_week_{season}.csv"
@@ -36,6 +36,13 @@ def weekly_points(season: int) -> pd.DataFrame:
     s = load_stats(season)
     s = s[(s.season_type == "REG") & (s.week <= LAST_WEEK)].copy()
     s["points"] = underdog_points(s)
+    # nflverse gives each player his latest position, not that season's (Jordan Thomas, a TE in
+    # 2018-2020, is filed as LB), and two-way players under defence (Travis Hunter 2025: CB)
+    if POSITION_OVERRIDES.exists():
+        po = pd.read_csv(POSITION_OVERRIDES)
+        po = po[po.season == season].set_index("player_id").position
+        hit = s.player_id.isin(po.index)
+        s.loc[hit, "position"] = s.loc[hit, "player_id"].map(po)
     s = s[s.position.isin(["QB", "RB", "WR", "TE", "FB"])]
     s["position"] = s.position.replace({"FB": "RB"})
     out = s[["player_id", "player_display_name", "position", "team", "week", "points"]].rename(
