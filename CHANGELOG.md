@@ -20,6 +20,9 @@
   New `data/position_overrides.csv` and review check `offense_under_other_position` (it flags all
   of them when the overrides are switched off). 2009, 2011, 2018-2021 and 2025 re-run.
 - The page: `docs/index.html` + `scripts/site.py` (GitHub Pages from `docs/`).
+- **Run complete: 1,728 cases** (18 seasons final ADP, 2020-2025 fluid; strict and +1 round; 3 targets;
+  12 slots). Every stage solved to optimality, no open picks. Checks: fluid >= final and +1 round >=
+  strict on all 648 season/target/slot combinations. Fluid cases: median 4.6 s, slowest 209 s.
 
 ## 2026-12-22
 
