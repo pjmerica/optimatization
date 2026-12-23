@@ -381,7 +381,7 @@ Commits (plain messages): 6add0f0 (certificate, exact fallback, grid, LP-bounded
 run.py options, tests), bf7d044 (smart split, fluid tests per search option, verifier), 893d20a
 (verification of 25 sample cases, sample benchmark, review draft), 9f6eac6 (run.py keeps the
 earlier team and day at ties, `tests/test_run.py`, resumable verifier, before/after on four more
-cases), and the final commit with this document.
+cases), 7e5dad5 (the last sample case verified, this document) and one commit fixing this list.
 
 - `bbteams/model.py`: certification and the exact (forced-fill) lineup model as a fallback; the
   0.02 grid detected per model, stage values re-scored and snapped, locks at grid/4; LP-bounded
