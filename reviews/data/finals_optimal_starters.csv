@@ -1,0 +1,91 @@
+season,slot,round,pick,name,pos,adp,wk17,started17,finalists_with_him,on_best_real_team
+2021,7,1,7,Najee Harris,RB,15.45,28.1,True,2,False
+2021,7,2,18,DK Metcalf,WR,18.93,27.9,True,4,False
+2021,7,3,31,Tee Higgins,WR,47.35,7.7,False,38,False
+2021,7,4,42,Mark Andrews,TE,53.62,11.9,False,105,False
+2021,7,5,55,Ja'Marr Chase,WR,58.66,50.1,True,10,True
+2021,7,6,66,Deebo Samuel Sr.,WR,74.4,15.7,False,38,False
+2021,7,7,79,Brandin Cooks,WR,94.76,16.1,False,26,False
+2021,7,8,90,Noah Fant,TE,107.69,18.2,True,5,True
+2021,7,9,103,Joe Burrow,QB,125.07,34.84,True,26,False
+2021,7,10,114,Gabe Davis,WR,137.48,5.5,False,0,False
+2021,7,11,127,Amon-Ra St. Brown,WR,158.12,31.4,True,46,True
+2021,7,12,138,Rashaad Penny,RB,200.53,31.5,True,20,True
+2021,7,13,151,Darrel Williams,RB,208.15,24.2,True,8,False
+2021,7,14,162,Justin Jackson,RB,213.29,7.6,False,12,False
+2021,7,15,175,Duke Johnson,RB,215.73,7.5,False,0,False
+2021,7,16,186,Isaiah McKenzie,WR,215.91,1.4,False,0,False
+2021,7,17,199,Jeff Wilson,RB,215.91,0.0,False,3,True
+2021,7,18,210,Tyler Huntley,QB,215.99,12.28,False,0,False
+2022,1,1,1,Davante Adams,WR,10.62,30.8,True,12,False
+2022,1,2,24,Mike Evans,WR,24.79,43.7,True,10,False
+2022,1,3,25,Travis Etienne,RB,36.99,21.5,True,22,False
+2022,1,4,48,Brandon Aiyuk,WR,68.66,22.2,True,28,False
+2022,1,5,49,Dalton Schultz,TE,72.66,21.1,True,17,False
+2022,1,6,72,Amari Cooper,WR,85.08,24.0,True,32,False
+2022,1,7,73,Tom Brady,QB,87.54,37.68,True,8,True
+2022,1,8,96,Kirk Cousins,QB,116.56,10.9,False,124,False
+2022,1,9,97,Jahan Dotson,WR,126.2,5.2,False,104,False
+2022,1,10,120,K.J. Osborn,WR,147.92,15.4,False,79,False
+2022,1,11,121,Tyler Allgeier,RB,149.5,16.0,False,85,False
+2022,1,12,144,Jamaal Williams,RB,157.72,22.2,True,52,False
+2022,1,13,145,Tyler Higbee,TE,164.5,2.6,False,91,False
+2022,1,14,168,Jerick McKinnon,RB,178.74,20.1,False,105,False
+2022,1,15,169,Zay Jones,WR,180.82,3.9,False,104,False
+2022,1,16,192,Kendrick Bourne,WR,211.44,2.3,False,56,False
+2022,1,17,193,D'Onta Foreman,RB,213.21,3.5,False,48,False
+2022,1,18,216,Juwan Johnson,TE,216.0,8.7,False,0,False
+2023,1,1,1,CeeDee Lamb,WR,11.74,33.7,True,147,True
+2023,1,2,24,Lamar Jackson,QB,30.73,36.34,True,20,False
+2023,1,3,25,DJ Moore,WR,37.01,26.4,True,37,False
+2023,1,4,48,George Pickens,WR,59.01,16.6,False,94,True
+2023,1,5,49,James Cook,RB,66.02,4.9,False,125,False
+2023,1,6,72,James Conner,RB,82.61,25.8,True,77,True
+2023,1,7,73,Isiah Pacheco,RB,88.65,26.0,True,21,False
+2023,1,8,96,Jared Goff,QB,130.13,12.84,False,165,False
+2023,1,9,97,Sam LaPorta,TE,132.08,11.9,False,176,True
+2023,1,10,120,Juwan Johnson,TE,145.22,19.0,True,44,True
+2023,1,11,121,Rashee Rice,WR,150.1,15.2,False,43,False
+2023,1,12,144,Jayden Reed,WR,158.43,23.9,True,37,True
+2023,1,13,145,DJ Chark,WR,174.32,2.3,False,60,False
+2023,1,14,168,Ty Chandler,RB,190.41,7.9,False,57,False
+2023,1,15,169,Josh Palmer,WR,194.27,0.0,False,0,False
+2023,1,16,192,Puka Nacua,WR,199.54,16.2,False,58,False
+2023,1,17,193,Kyren Williams,RB,209.68,29.1,True,30,True
+2023,1,18,216,Noah Brown,WR,216.0,1.3,False,0,False
+2024,3,1,3,Jonathan Taylor,RB,15.15,26.6,True,71,True
+2024,3,2,22,Malik Nabers,WR,23.84,32.6,True,35,False
+2024,3,3,27,Tee Higgins,WR,41.62,34.6,True,81,True
+2024,3,4,46,Trey McBride,TE,46.11,24.3,True,25,False
+2024,3,5,51,Brian Thomas Jr.,WR,68.08,20.4,False,215,True
+2024,3,6,70,James Conner,RB,74.88,1.8,False,221,True
+2024,3,7,75,Joe Burrow,QB,90.33,36.98,True,64,True
+2024,3,8,94,Jayden Daniels,QB,95.02,32.78,False,163,False
+2024,3,9,99,Chase Brown,RB,102.22,11.1,False,98,True
+2024,3,10,118,Jared Goff,QB,124.86,25.82,False,210,False
+2024,3,11,123,Chuba Hubbard,RB,141.73,0.0,False,211,False
+2024,3,12,142,Adam Thielen,WR,154.51,25.5,True,42,True
+2024,3,13,147,Bucky Irving,RB,157.64,21.0,True,84,False
+2024,3,14,166,Marvin Mims Jr.,WR,190.43,26.2,True,29,False
+2024,3,15,171,Jonnu Smith,TE,190.9,10.1,False,84,False
+2024,3,16,190,Chig Okonkwo,TE,210.87,8.4,False,68,False
+2024,3,17,195,Olamide Zaccheaus,WR,215.89,19.3,False,1,False
+2024,3,18,214,Jalen Coker,WR,216.0,4.5,False,0,False
+2025,9,1,9,Derrick Henry,RB,12.71,45.6,True,49,True
+2025,9,2,16,Chase Brown,RB,16.96,27.6,True,69,False
+2025,9,3,33,James Cook,RB,36.38,8.2,False,245,False
+2025,9,4,40,Chris Olave,WR,71.12,21.9,True,254,True
+2025,9,5,57,Zach Charbonnet,RB,90.6,25.2,True,42,False
+2025,9,6,64,Brock Purdy,QB,102.61,37.92,True,92,True
+2025,9,7,81,Travis Etienne,RB,103.75,10.2,False,165,False
+2025,9,8,88,Colston Loveland,TE,108.63,18.4,True,40,False
+2025,9,9,105,Chris Godwin Jr.,WR,108.79,20.3,True,31,False
+2025,9,10,112,Luther Burden III,WR,116.62,23.8,True,47,True
+2025,9,11,129,Trevor Lawrence,QB,130.98,24.12,False,137,False
+2025,9,12,136,Kyle Pitts,TE,138.14,2.6,False,225,False
+2025,9,13,153,Troy Franklin,WR,186.53,3.7,False,35,False
+2025,9,14,160,Harold Fannin Jr.,TE,196.81,10.0,False,30,False
+2025,9,15,177,Alec Pierce,WR,205.61,0.0,False,102,False
+2025,9,16,184,Darren Waller,TE,209.1,0.5,False,33,False
+2025,9,17,201,Jalen Nailor,WR,215.81,0.0,False,4,False
+2025,9,18,208,Parker Washington,WR,215.86,15.0,False,14,False
