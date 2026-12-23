@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-22 (late night): 2026 ADP on 131 of 136 days
+
+- **rosterOS-data added as a 2026 ADP source** (owner: look for old Underdog ADPs in best-ball data
+  projects). github.com/rosterOS-admin/rosterOS-data saved Underdog's board for the "2026 Season"
+  slate every day at 13:00 UTC from Apr 15 to Sep 28. On the 40 days that also have an Underdog
+  export, every ADP it lists equals the export's to the tenth; its Sep 9 list equals the closing
+  ADP. It now fills 88 days, so fluid ADP has 131 of the 136 draft days (was 82). Its scraper skips
+  players Underdog lists as fullbacks (Juszczyk and five others at ~216), so they are out of the
+  pool on its days, and from Aug 5 it writes a bare "216" for Ricky Pearsall, whom Underdog had
+  pulled: read as no ADP. Its files before Apr 28 repeat one list (not used). Raw files are
+  downloaded from a pinned commit (`ud_rosteros`) and not committed.
+- The price dashboard's copies now fill no day. Each of its 38 checkable days equals Underdog's
+  list of the same day (9) or the day before (29) for every player: it ran a day late, so the
+  rosterOS copy also fixes the dates. A copy that repeats an earlier day is dropped and the day
+  falls to its next source (rosterOS's Jun 18 and Aug 31 - Sep 2; no source has a different list).
+- 2026 matches 534 players (was 489): the rosterOS days include players at 216, whom the
+  dashboard days left out. Underdog's free agent "Joe Reed" (216, Aug 20-22) would have matched
+  Ja'Seem Reed by last name and initial; `data/aliases.csv` now takes player_id `none` for a name
+  that must match nobody. Results do not change until 2026 is run after week 17.
+
 ## 2026-12-22 (night): 2026 ADP; every lost fumble counts
 
 - **2026 ADP set up** (owner: it is in the best-ball price/arbitrage work). Underdog has not

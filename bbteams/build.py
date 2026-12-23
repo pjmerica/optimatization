@@ -184,7 +184,8 @@ def build(season: int, min_drafts_per_day: int = 10) -> None:
         same = cl[(cl.l == _last(r.name)) & (cl.total > 0) & ~cl.player_id.isin(m.player_id.dropna())]
         if r.position:
             same = same[same.position == r.position]
-        note = "; ".join(f"{x.name} {x.team} {x.total:.0f} pts" for x in same.itertuples()) if len(same) else ""
+        note = "; ".join(f"{x.name} {x.team} {x.total:.0f} pts" for x in same.itertuples()) \
+            if len(same) and r.how != "alias: none" else ""
         rev.append(("unmatched_adp_name" + ("_POSSIBLE_MISS" if note else ""), r.name, r.position,
                     None, int(r.n), note))
     amb = m[m.how.fillna("").str.contains("ambiguous|last\\+initial")]

@@ -3,7 +3,8 @@
 Underdog's files write "Amon-Ra St. Brown" as "AmonRa St Brown" and "Marvin Mims Jr." as
 "Marvin Mims Jr"; FFC writes "LeVeon Bell". So names are compared letters-only, suffixes dropped,
 first names reduced to a common form. Anything still ambiguous or missing is listed for review,
-and data/aliases.csv (season,name,position,player_id) settles it by hand.
+and data/aliases.csv (season,name,position,player_id) settles it by hand; player_id "none" means the
+name matches nobody (no looser rule may pair it with someone else).
 """
 from __future__ import annotations
 
@@ -81,6 +82,7 @@ def match(src: pd.DataFrame, cand: pd.DataFrame, season: int) -> pd.DataFrame:
     rows = list(src.itertuples(index=False))
     out_id: list = [None] * len(rows)
     out_how: list = ["unmatched"] * len(rows)
+    blocked: set = set()
 
     def pick(c, how, team, bye):
         if len(c) == 1:
@@ -101,7 +103,7 @@ def match(src: pd.DataFrame, cand: pd.DataFrame, season: int) -> pd.DataFrame:
         claimed = set(p for p in out_id if p is not None)
         free = cand[~cand.player_id.isin(claimed)]
         for i, row in enumerate(rows):
-            if out_id[i] is not None:
+            if out_id[i] is not None or i in blocked:
                 continue
             name, pos = row.name, row.position
             team = getattr(row, "team", None)
@@ -111,7 +113,11 @@ def match(src: pd.DataFrame, cand: pd.DataFrame, season: int) -> pd.DataFrame:
             if not loose:
                 a = al[(al.name == name) & ((al.position == "") | (al.position == pos) | (pos == ""))]
                 if len(a):
-                    out_id[i], out_how[i] = a.player_id.iloc[0], "alias"
+                    if a.player_id.iloc[0] == "none":
+                        blocked.add(i)
+                        out_how[i] = "alias: none"
+                    else:
+                        out_id[i], out_how[i] = a.player_id.iloc[0], "alias"
                     continue
                 k = key(name)
                 for c, how in ((cand[(cand.k == k) & same_pos(cand)], "name+pos" if pos else "name"),

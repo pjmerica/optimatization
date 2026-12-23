@@ -61,6 +61,47 @@ def test_days_sources_and_stale_copies(monkeypatch, tmp_path):
     assert set(d[d.src_id == "b"].name) == {"Marquise Brown"}          # Underdog's name on every day
 
 
+def test_rosteros_copies(monkeypatch, tmp_path):
+    _setup(monkeypatch, tmp_path, [
+        ("2099-05-06", "Jahmyr Gibbs", "RB", "DET", "1.1", "auto"),        # rosterOS 05-06 is stale: the sheet fills
+        ("2099-05-06", "Marquise Brown", "WR", "KC", "97.0", "auto"),
+        ("2099-05-07", "Jahmyr Gibbs", "RB", "DET", "9.9", "auto"),        # rosterOS has 05-07: the sheet is not used
+    ])
+    pl = PLAYERS.assign(player_id=["pa", "pb", "pc", "pd"])
+    monkeypatch.setattr(adp_sources, "ud_players", lambda season: pl.copy())
+    ros = tmp_path / "raw" / "rosteros"
+    ros.mkdir()
+    def snap(day, rows):
+        pd.DataFrame({"id": [r[0] for r in rows], "firstName": "x", "lastName": "y",
+                      "adp": [r[1] for r in rows]}).to_csv(ros / f"adp_{day}.csv", index=False)
+        return ros / f"adp_{day}.csv"
+    files = {
+        "2099-05-01": snap("2099-05-01", [("pa", "7.7"), ("pb", "7.7")]),               # export day: export wins
+        "2099-05-05": snap("2099-05-05", [("pa", "1.2"), ("pb", "99.0"), ("pc", "216.0"), ("pd", "-")]),
+        "2099-05-06": snap("2099-05-06", [("pa", "1.2"), ("pb", "99.0"), ("pc", "216.0")]),  # copy of 05-05
+        "2099-05-07": snap("2099-05-07", [("pa", "1.3"), ("pb", "216"), ("pc", "216.0"),     # bare 216: pulled
+                                          ("zz", "50.0")]),                                    # not on the slate
+    }
+    monkeypatch.setattr(adp_sources, "ud_rosteros", lambda season: files)
+    d = adp_sources.ud_daily(SEASON)
+    got = {(r.date, r.src_id): r.adp for r in d.itertuples() if r.date >= "2099-05-05" and r.date < "2099-09-09"}
+    assert got == {
+        ("2099-05-05", "a"): 1.2, ("2099-05-05", "b"): 99.0, ("2099-05-05", "c"): 216.0,
+        ("2099-05-06", "a"): 1.1, ("2099-05-06", "b"): 97.0,
+        ("2099-05-07", "a"): 1.3, ("2099-05-07", "c"): 216.0,
+    }
+    assert set(d[d.date == "2099-05-01"].adp) == {1.5, 100.2, 216.0}
+    days = pd.read_csv(tmp_path / "adp" / f"ud_{SEASON}_days.csv")
+    used = days[days.used].set_index("date").source
+    assert used["2099-05-01"] == "underdog_export"
+    assert used["2099-05-05"] == "rosteros_snapshot" and used["2099-05-07"] == "rosteros_snapshot"
+    assert used["2099-05-06"] == "dashboard_sheet"
+    dropped = days[~days.used].set_index("date")
+    assert dropped.loc["2099-05-06", "source"] == "rosteros_snapshot"
+    assert "stale copy" in dropped.loc["2099-05-06", "note"]
+    assert "1 players" in days[days.used].set_index("date").loc["2099-05-07", "note"]
+
+
 def test_season_complete_needs_week_17_or_later():
     def stats(weeks_teams):
         return pd.DataFrame([{"season_type": "REG", "week": w, "team": t} for w, ts in weeks_teams for t in ts])

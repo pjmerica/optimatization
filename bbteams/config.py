@@ -102,9 +102,12 @@ BBM1_XLSX = "https://storage.googleapis.com/underdog-inc/underblog/BBMData.xlsx"
 #   slate:   Underdog's "2026 Season" slate (18-round best ball: BBM VII and its sister contests)
 #   scoring: Underdog's best-ball scoring type (both ids are in Underdog's rankings-export file names)
 #   open:    first BBM VII drafts; close: last day of drafting (cut-off 2026-09-10 00:07 UTC)
+#   rosteros: a public GitHub repo that saved the slate's board every day at 13:00 UTC
+#            (snapshots/adp_YYYY-MM-DD.csv), pinned to its last snapshot commit
 UD_SNAPSHOTS = {
     2026: {"slate": "a9c04e81-1ace-4b16-a31d-4c725a47f16f", "scoring": "ccf300b0-9197-5951-bd96-cba84ad71e86",
-           "open": "2026-04-27", "close": "2026-09-09"},
+           "open": "2026-04-27", "close": "2026-09-09",
+           "rosteros": ("rosterOS-admin/rosterOS-data", "c19ddc3cbf82a350218b00df636641f425bf6080")},
 }
 UD_STATS_API = "https://stats.underdogfantasy.com/v1"
 
@@ -118,7 +121,7 @@ def adp_source(season: int) -> str:
     if 2008 <= season <= 2019:
         return "ffc"            # Fantasy Football Calculator mock drafts, final ADP only
     if season in UD_SNAPSHOTS:
-        return "ud"             # Underdog's ADP, saved day by day (exports, API close, price-dashboard copies)
+        return "ud"             # Underdog's ADP, saved day by day (exports, API close, daily copies)
     raise ValueError(f"no ADP source for {season}")
 
 

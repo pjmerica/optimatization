@@ -67,3 +67,13 @@ def test_alias_applies_even_without_position(monkeypatch):
     src = pd.DataFrame([("Robby Anderson", "WR"), ("Robby Anderson", "")], columns=["name", "position"])
     m = match(src, cand(), 2020)
     assert list(m.player_id) == ["id_robbie", "id_robbie"] and set(m.how) == {"alias"}
+
+
+def test_alias_none_blocks_looser_rules(monkeypatch):
+    # 2026: Underdog's free agent "Joe Reed" must not become Ja'Seem Reed by last name + initial
+    monkeypatch.setattr(names_mod, "load_aliases", lambda: pd.DataFrame(
+        [["2020", "Phillip Walker", "QB", "none"]], columns=["season", "name", "position", "player_id"]))
+    src = pd.DataFrame([("Phillip Walker", "QB")], columns=["name", "position"])
+    m = match(src, cand(), 2020)
+    assert pd.isna(m.player_id.iat[0]) and m.how.iat[0] == "alias: none"
+    assert match(src, cand(), 2021).player_id.iat[0] == "id_pj"          # other seasons unaffected

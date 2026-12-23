@@ -46,6 +46,7 @@ def source_note(season: int, src: str) -> str:
 DAY_SOURCE = {
     "underdog_export": "Underdog's rankings export that day",
     "underdog_close": "Underdog's ADP when drafting closed",
+    "rosteros_snapshot": "rosterOS-data's daily copy of Underdog's ADP (9 am ET)",
     "dashboard_export": "the price dashboard's copy of Underdog's export (players at 216 left out)",
     "dashboard_sheet": "the price dashboard's daily copy of Underdog's ADP (players at 216 left out; may be a day old)",
 }

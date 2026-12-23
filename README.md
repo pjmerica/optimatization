@@ -63,28 +63,49 @@ Weekly stats: nflverse `stats_player_week_{season}.csv`.
 | 2018-2019 | Fantasy Football Calculator half-PPR mock drafts, 12 teams | Their final ADP | - | FFC list, plus anyone on a 53-man roster or reserve list in his team's first game week, with ADP "undrafted" (available at any pick). Practice squads are left out: nflverse barely records them before ~2016, and no BBM II team ever drafted Cyril Grayson, a practice-squad player |
 | 2010-2017 | FFC **PPR** (no half-PPR before 2018) | as above | - | as above |
 | 2008-2009 | FFC **standard** scoring (no PPR before 2010) | as above | - | as above |
-| 2026 (BBM VII) | Underdog's displayed ADP on its "2026 Season" slate (BBM VII and its sister 18-round contests), one list a day; no pick-by-pick release yet | Underdog's ADP when drafting closed (Sep 9), from its stats API | 82 days, Apr 27 - Sep 9 (below) | Players with an Underdog ADP that day. Underdog caps ADP at 216; "-" (no ADP) = not in the pool, as in the BBM files |
+| 2026 (BBM VII) | Underdog's displayed ADP on its "2026 Season" slate (BBM VII and its sister 18-round contests), one list a day; no pick-by-pick release yet | Underdog's ADP when drafting closed (Sep 9), from its stats API | 131 of the 136 days, Apr 27 - Sep 9 (below) | Players with an Underdog ADP that day. Underdog caps ADP at 216; "-" (no ADP) = not in the pool, as in the BBM files |
 
 **2026 days.** Each day takes the best source that has it (`data/processed/adp/ud_2026_days.csv`
-lists all 131 days looked at, the source and why any was dropped):
+lists, for each of the 136 days, every source tried and why any was dropped):
 
 1. Underdog's rankings export, saved by the owner: 42 days. Every copy on the PC was collected and
    de-duplicated by `scripts/gather_ud_exports.py`, and each is dated by when it was first saved.
 2. Underdog's stats API for the closed slate: the closing ADP (Sep 9). It equals the ADP shown in
    the owner's Sep 9 drafts to the tenth for all 233 players in them.
-3. The owner's best-ball price dashboard (`ud_adp_history.csv`): one copy of an Underdog export
-   (Jun 27) and 38 days of its daily pull of a public Google Sheet's "UD ADP" column. The sheet
-   copies Underdog's numbers (several of its days repeat an export pair for pair: May 8 = the
-   May 7 export, Jul 28 = Jul 24) but often went days without updating: a day repeating 90%+ of an
-   earlier day's (player, ADP) pairs is a stale copy and is dropped (49 days with the dashboard's
-   repeated export copies; real day-to-day overlap is 13-44%). The dashboard writes 216 both for
-   Underdog's 216 and for "no ADP", so on these 39 days nobody at 216 is in the pool: stricter than
-   the day was, never looser. Its dates can be a day or more late.
+3. [rosterOS-data](https://github.com/rosterOS-admin/rosterOS-data), a public repo that saved the
+   slate's board every day at 13:00 UTC (9 am ET), April 15 to September 28: 88 days. Downloaded
+   by `bbteams/adp_sources.ud_rosteros` from its last snapshot commit; the raw files are not
+   committed here (the repo gives no license). Checked against the 40 days that also have an
+   export (Apr 28 - Aug 23): every ADP it lists equals the export's, to the tenth, on every one of
+   those days, although the exports were saved between 10 am and midnight; its Sep 9 list equals
+   the closing ADP. Its scraper skips players Underdog lists as fullbacks (Kyle Juszczyk, Hunter
+   Luepke, Reggie Gilliam, Ben Mason, Patrick Ricard, Riley Nowakowski) and, before May 21, Eli
+   Heidenreich, all at 215.8-216: on its days they are not in the pool (stricter, never looser;
+   Juszczyk's best 2026 week so far is 9.7 points, Heidenreich has none). Its files before Apr 28
+   repeat one list and are not used. From Aug 5 its scraper writes a bare "216" (Underdog writes
+   "216.0") for Ricky Pearsall, whom Underdog had pulled from the board ("-"): read as no ADP.
+4. The owner's best-ball price dashboard (`ud_adp_history.csv`): a copy of an Underdog export and
+   a daily pull of a public Google Sheet's "UD ADP" column. Before rosterOS was added it filled 39
+   days; it now fills none. Checked against the days above, each of its 38 checkable days equals,
+   for every player, Underdog's list of the same day (9 days) or of the day before (29): it copied
+   Underdog exactly but usually a day late. It writes 216 both for Underdog's 216 and for "no ADP",
+   so on its days nobody at 216 would be in the pool.
 
-The owner's own drafts back the exports' dates: on 10 of the 25 days with both, the export equals
-the ADP shown in that day's drafts for every player; on the others it is off by a median 0.1-0.5
-picks (1.3 on Apr 28, the second day), as Underdog's ADP moves during the day. The Aug 23 export
-against the Sep 9 drafts is off by a median 2.9. Days with no source: Aug 6, Sep 5-8.
+A copy (rosterOS or the dashboard) that repeats 90%+ of an earlier day's (player, ADP) pairs is
+dropped and the day falls to its next source; two real days share at most 48%. rosterOS repeats
+the day before on Jun 18 (= Jun 17) and Aug 31 - Sep 2 (= Aug 30), and no other source has a
+different list for those days. The dashboard's Sep 1 and Sep 2 also hold Aug 30's list, so Underdog itself probably did not
+update over Aug 31 - Sep 1. A repeated day cannot give a different team; if Underdog did update,
+those days are missing. Jun 30 has no source (rosterOS has no file for it or Jul 1; Jul 1 has an
+export). Days with a list: 131 of 136.
+
+Underdog's ADP changes about once a day: exports saved from 10 am to nearly midnight equal the
+9 am copy, and the owner's own BBM VII drafts (26, ADP as the draft extension recorded it) show
+exactly the list of their draft date (13) or of the day before (9; the draft date looks like UTC,
+so an evening draft carries the next date); 4 match neither. The owner's drafts in other contests
+on the slate, mostly The Little Dalmatian, often match no day's list at all, so those contests
+probably show an ADP of their own. A stale list is far off: the Aug 23 export against the Sep 9
+drafts is off by a median 2.9 picks.
 
 FFC's archive for a year holds only its last day or two of mock drafts, and one format's list can
 have holes: 2012 PPR lists 92 players and misses Jimmy Graham, Marshawn Lynch and Adrian Peterson.
@@ -124,7 +145,8 @@ py -m pytest                                           # tests
 - `get_data.py` downloads (resumable), reduces each Underdog file to daily ADP counts, and deletes
   the raw file unless `--keep-raw`. After each season read `data/processed/season_{season}/review.csv`
   (unmatched names, doubtful matches, top scorers who were not draftable). Fix a wrong or missing
-  match in `data/aliases.csv` (season may be blank) and re-run `get_data.py` for that season.
+  match in `data/aliases.csv` (season may be blank; player_id `none` = the name matches nobody)
+  and re-run `get_data.py` for that season.
 - `run.py` options: `--seasons`, `--modes final fluid`, `--rules strict fall1`, `--slots`,
   `--objectives week17 weeks15_17 season`, `--workers`, `--redo`. It skips a season until nflverse
   has every team's week 17 (the cached stats file of an unfinished season is re-downloaded when it
@@ -156,5 +178,5 @@ every player's weekly points, the weeks each one started and the draft day (flui
 - Final-ADP pool: a player nobody drafted in the last 7 days of BBM is treated as not draftable.
 - 2026: the ADP numbers are the same kind as 2021-2025 (what the draft room showed, which BBM's
   `projection_adp` records), but the pool is everyone with an Underdog ADP that day rather than
-  everyone drafted in BBM within 7 days. Fluid has 82 of the 136 draft days, 39 of them from the
-  dashboard's copies, which leave out everyone at 216 (see above).
+  everyone drafted in BBM within 7 days. Fluid has 131 of the 136 draft days: 42 exports, 88
+  rosterOS copies (which leave out the fullbacks at ~216, see above) and the close.
