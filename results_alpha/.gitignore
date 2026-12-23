@@ -1,0 +1,6 @@
+# Sensitivity runs (rebuilt by scripts/run_alpha.py in a few minutes each; summarised in
+# reviews/data/compare.csv). Only the p50 / p80 teams and the name maps are kept in git.
+*/final_slack*/
+*/final_unlisted*/
+*/final_rounds/
+*/final_meanpick/
