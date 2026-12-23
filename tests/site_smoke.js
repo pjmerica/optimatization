@@ -17,10 +17,11 @@ function el(id) {
     id, innerHTML: "", textContent: "", hidden: false, style: {}, dataset: {}, clientWidth: 0, offsetWidth: 120, offsetHeight: 40,
     attrs: {}, getAttribute(k) { return this.attrs[k] ?? null; }, setAttribute(k, v) { this.attrs[k] = String(v); },
     classList: {toggle() {}, add() {}, remove() {}}, querySelectorAll() { return []; }, addEventListener() {},
-    focus() {}, getBoundingClientRect() { return {left: 0, top: 0, right: 100, bottom: 20, width: 100, height: 20}; },
+    focus() { focused = this.id; }, scrollIntoView() {}, getBoundingClientRect() { return {left: 0, top: 0, right: 100, bottom: 20, width: 100, height: 20}; },
   };
 }
 const els = {};
+let focused = "";
 const docHandlers = {}, winHandlers = {};
 const document = {
   title: "", documentElement: {dataset: {}},
@@ -128,7 +129,9 @@ console.log(`team view: ${views} cases rendered`);
 // ---------------------------------------------------------------- 3. overview, compare, players, method
 for (const t of M.targets) for (const m of M.modes) for (const r of M.rules) {
   const html = nav(q({view: "seasons", target: t.key, adp: m.key, rule: r.key}));
-  for (const s of seasons) if (!html.includes(`<th scope="row" class="l">${s}</th>`)) fail(`seasons ${t.key}/${m.key}/${r.key}: no row for ${s}`);
+  // one row per season, or one row for a run of seasons without this ADP mode ("2008-2019")
+  const heads = [...html.matchAll(/<th scope="row" class="l[^"]*">(\d{4})(?:-(\d{4}))?<\/th>/g)].map(x => [+x[1], +(x[2] || x[1])]);
+  for (const s of seasons) if (!heads.some(([a, b]) => a <= +s && +s <= b)) fail(`seasons ${t.key}/${m.key}/${r.key}: no row for ${s}`);
 }
 const last = seasons[seasons.length - 1], first = seasons[0];
 nav(q({view: "compare"}));
@@ -136,7 +139,8 @@ nav(q({view: "compare", season: last, target: "week17", adp: "fluid", rule: "fal
 nav(q({view: "compare", season: first, bseason: last, btarget: "weeks15_17"}));
 nav(q({view: "players"}));
 const lead = view();
-if (!lead.includes("In the most best teams")) fail("players: no leaderboard");
+if (!lead.includes("In every best team of the season") || !lead.includes("In the most best teams")) fail("players: no leaderboard");
+for (const s of seasons) if (!lead.includes(`<th scope="row" class="l">${s}</th>`)) fail(`players: no every-team row for ${s}`);
 for (const name of ["chase", "Ja'Marr", "taylor", "zzzz", "a", "  "]) nav(q({view: "players", q: name}));
 const pids = [...new Set(Object.values(B.seasons).flatMap(S => S.players.slice(0, 3).map(p => p[0])))];
 for (const pid of pids.slice(0, 10)) {
@@ -166,7 +170,7 @@ const clickAll = (h) => {
   for (const s of sets) {
     nav(h);
     const target = {disabled: false, getAttribute: k => (k === "data-set" ? s : null)};
-    try { (docHandlers.click || []).forEach(f => f({target: {closest: () => target}, preventDefault() {}})); } catch (e) { fail(`${h} click ${s}: ${e.stack}`); }
+    try { (docHandlers.click || []).forEach(f => f({target: {closest: sel => (sel === "[data-set]" ? target : null)}, preventDefault() {}})); } catch (e) { fail(`${h} click ${s}: ${e.stack}`); }
     const html = view();
     if (html.includes("undefined") || html.includes("NaN")) fail(`${h} click ${s}: bad page`);
   }
@@ -186,6 +190,14 @@ for (const [k, v] of [["season", first], ["target", "season"], ["adp", "fluid"],
 nav(q({view: "players"}));
 for (const v of ["j", "ja", "jam", "jamarr chase", ""]) {
   try { (docHandlers.input || []).forEach(f => f({target: {id: "q", value: v}})); } catch (e) { fail(`typing ${v}: ${e.stack}`); }
+}
+// the skip link moves focus and keeps the page state (the hash holds the state)
+{
+  const h = q({view: "team", season: last, slot: "5"});
+  nav(h); focused = "";
+  let prevented = false;
+  try { (docHandlers.click || []).forEach(f => f({target: {closest: sel => (sel === "a.skip" ? {} : null)}, preventDefault() { prevented = true; }})); } catch (e) { fail(`skip link: ${e.stack}`); }
+  if (!prevented || focused !== "view" || A.state.slot !== "5" || A.state.season !== last) fail("skip link changed the page state or did not focus the content");
 }
 console.log(`buttons followed: ${clicks}`);
 

@@ -5,6 +5,7 @@
 Writes reviews/ui/<name>.png and prints every console message and JavaScript error. Profile: reviews/ui/chrome/
 (gitignored).
 """
+import html
 import os
 import re
 import subprocess
@@ -16,6 +17,10 @@ OUT = ROOT / "reviews" / "ui"
 # backslashes: started as "C:/Program Files/..." Chrome exited at once with no output and no screenshot
 CHROME = os.path.normpath(os.environ.get("CHROME", r"C:\Program Files\Google\Chrome\Application\chrome.exe"))
 PAGE = (ROOT / "docs" / "index.html").as_uri()
+# Headless Chrome here lays a page out at least about 500 px wide whatever --window-size says, and crops the
+# screenshot: a 390 px "phone" shot was a cropped 500 px layout. Narrower shots load the page in an iframe of the
+# exact width inside a wider window, then crop to it.
+MIN_W = 520
 
 # name, width, height, hash, dark
 SHOTS = [
@@ -42,21 +47,34 @@ def main(names):
             continue
         png = OUT / f"{name}.png"
         png.unlink(missing_ok=True)
+        url, win_w = PAGE + frag, w
+        if w < MIN_W:
+            frame = OUT / "chrome" / f"frame_{name}.html"
+            frame.parent.mkdir(exist_ok=True)
+            frame.write_text("<!DOCTYPE html><html><head><style>html,body{margin:0}iframe{border:0;display:block;"
+                             f"width:{w}px;height:{h}px}}</style></head><body><iframe src=\"{html.escape(url)}\"></iframe></body></html>",
+                             encoding="utf-8")
+            url, win_w = frame.as_uri(), MIN_W
         cmd = [CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={OUT / 'chrome'}",
-               f"--window-size={w},{h}", f"--screenshot={png}", "--enable-logging=stderr", "--v=0"]
-        # (--virtual-time-budget / --no-first-run made Chrome 14x exit at once without a screenshot here)
+               f"--window-size={win_w},{h}", f"--screenshot={png}", "--enable-logging=stderr", "--v=0"]
         # the page follows the system theme: force one (Blink's preferred colour scheme: 0 dark, 1 light)
         cmd.append(f"--blink-settings=preferredColorScheme={0 if dark else 1}")
         if dark:
             cmd.append("--force-dark-mode")
         try:
-            r = subprocess.run(cmd + [PAGE + frag], capture_output=True, text=True, timeout=120, errors="replace")
+            r = subprocess.run(cmd + [url], capture_output=True, text=True, timeout=120, errors="replace")
             log = r.stderr + f"\n(exit {r.returncode})"
         except subprocess.TimeoutExpired as e:
             log = (e.stderr or b"").decode(errors="replace") if isinstance(e.stderr, bytes) else (e.stderr or "")
             print(f"{name}: Chrome did not exit in 120 s")
         console = [ln for ln in log.splitlines() if re.search(r"CONSOLE|Uncaught|SyntaxError|TypeError|ReferenceError", ln)]
         bad += len(console)
+        if png.exists():
+            # crop a framed shot to its width; 256-colour palette keeps the committed screenshots small
+            from PIL import Image
+            with Image.open(png) as im:
+                im = im.convert("RGB").crop((0, 0, w, h))
+            im.quantize(colors=256, method=Image.Quantize.MEDIANCUT).save(png, optimize=True)
         print(f"{name}: {'ok' if png.exists() else 'NO SCREENSHOT'}; {len(console)} console message(s)")
         if not png.exists():
             bad += 1

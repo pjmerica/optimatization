@@ -367,7 +367,7 @@
       `<button type="button" class="sort" data-set="sort=${k === "pick" ? "" : k}" ${g ? `data-g="${g}"` : ""}>${text}</button></th>`;
     const showTgt = stage0.weeks.length !== NW;
     const head = `<tr>${th("pick", "Pick · player", "l sticky pl", "pick")}${th("pos", "Pos", "l", "pos")}${th("adp", "ADP", "", "adp")}${th("vs", "vs ADP", "", "vs_adp")}` +
-      (showTgt ? th("tgt", `${escH(stage0.label)} pts`, "", "target_pts") : "") + th("tot", escH(allWeeks.replace("Weeks ", "Wk ")), "", "wk_total") + th("starts", "Starts", "", "starts") +
+      (showTgt ? th("tgt", `${escH(stage0.label.replace("Weeks ", "Wk "))} pts`, "", "target_pts") : "") + th("tot", escH(allWeeks.replace("Weeks ", "Wk ")), "", "wk_total") + th("starts", "Starts", "", "starts") +
       WEEKS.map(w => th("w" + w, `W${w}`, `wk ${hi.has(w) && hi.size < NW ? "tg" : ""}`)).join("") + `</tr>`;
     const body = data.map(d => {
       const x = d.x;
@@ -466,9 +466,21 @@
         <div class="kpi"><span class="lab">${term("times_best", "Best slot most often")}</span><span class="val">Slot ${mostK.slice(0, 3).join(", ")}</span><span class="note">best or level-best in ${most} of ${done.length} seasons</span></div>
       </div>`;
     }
-    const body = rows.map(o => {
-      const why = (o.S.unavailable || {})[st.adp];
-      if (!o.R.best) return `<tr><th scope="row" class="l">${o.s}</th><td class="l muted">${escH(o.S.source_label)}</td><td class="na" colspan="${TEAMS + 1}">${escH(why || "Not run yet.")}</td></tr>`;
+    // seasons without this ADP mode (FFC has no draft days) share one row per reason, as "2008-2019"
+    const groups = [];
+    for (const o of rows) {
+      const why = o.R.best ? "" : ((o.S.unavailable || {})[st.adp] || "Not run yet.");
+      const g = groups[groups.length - 1];
+      if (why && g && g.why === why && g.src === o.S.source_label) g.ss.push(o.s);
+      else groups.push(why ? {why, src: o.S.source_label, ss: [o.s]} : {o});
+    }
+    const body = groups.map(gr => {
+      if (gr.why) {
+        const many = gr.ss.length > 1;
+        return `<tr><th scope="row" class="l sticky">${many ? `${gr.ss[gr.ss.length - 1]}-${gr.ss[0]}` : gr.ss[0]}</th><td class="l muted src">${escH(gr.src)}</td>` +
+          `<td class="na" colspan="${TEAMS + 1}"><span class="why">${escH(many ? gr.why.replace("this season", "these seasons") : gr.why)}</span></td></tr>`;
+      }
+      const o = gr.o;
       const cells = cols.map(k => {
         const c = o.cs[k];
         if (!c) return `<td class="h"><span class="na">-</span></td>`;
@@ -476,11 +488,11 @@
         const tip = `${o.s}, slot ${k}: ${f2(c.v[0])} points\n${best ? "Best slot" + (o.R.ties.length > 1 ? ` (level with ${o.R.ties.filter(x => x !== k).join(", ")})` : "") : g < 0.005 ? "Level on the target, beaten on a tiebreak" : `${f2(g)} behind the best (slot ${o.R.best})`}\nClick to open the team`;
         return `<td class="h ${binClass(b, nb)}"><a href="${escH(teamLink(o.s, st.target, st.adp, st.rule, k))}" data-tip="${escH(tip)}" aria-label="${escH(tip.replace(/\n/g, ". "))}">${best ? `<span class="star">${f2(c.v[0])}★</span>` : f2(c.v[0])}</a></td>`;
       }).join("");
-      return `<tr><th scope="row" class="l">${o.s}</th><td class="l muted">${escH(o.S.source_label)}</td>${cells}<td>${o.R.ties.length > 3 ? `${o.R.ties.length} slots` : o.R.ties.join(", ")}</td></tr>`;
+      return `<tr><th scope="row" class="l sticky">${o.s}</th><td class="l muted src">${escH(o.S.source_label)}</td>${cells}<td>${o.R.ties.length > 3 ? `${o.R.ties.length} slots` : o.R.ties.join(", ")}</td></tr>`;
     }).join("");
     const n = rows.filter(o => o.R.best).length;
-    const foot = n ? `<tr><th scope="row" class="l" colspan="2">${term("times_best", "Best or level-best")}</th>${cols.map(k => `<td>${times[k]}</td>`).join("")}<td></td></tr>
-      <tr><th scope="row" class="l" colspan="2">${term("avg_gap", "Average gap")}</th>${cols.map(k => `<td>${gsum[k][1] ? f2(gsum[k][0] / gsum[k][1]) : "-"}</td>`).join("")}<td></td></tr>` : "";
+    const foot = n ? `<tr><th scope="row" class="l sticky">${term("times_best", "Best or level-best")}</th><td class="src"></td>${cols.map(k => `<td>${times[k]}</td>`).join("")}<td></td></tr>
+      <tr><th scope="row" class="l sticky">${term("avg_gap", "Average gap")}</th><td class="src"></td>${cols.map(k => `<td>${gsum[k][1] ? f2(gsum[k][0] / gsum[k][1]) : "-"}</td>`).join("")}<td></td></tr>` : "";
     const legendLabels = ["Level with the best"].concat(t.map((x, i) => i === 0 ? `up to ${f2(x)} behind` : `${f2(t[i - 1])}-${f2(x)} behind`),
       t.length ? [`over ${f2(t[t.length - 1])} behind`] : []);
     const legend = legendLabels.map((l, i) => `<span><span class="sw" style="background:var(--h${binClass(i, nb).slice(1)})"></span>${escH(l)}</span>`).join("");
@@ -489,7 +501,7 @@
       ${kpis}
       <p class="meta">Each cell is the ${escH(lc((T.stages[0] || T).label))} score of that slot's best team, shaded by how far it is behind the season's best (legend below). ★ = ${term("best", "best slot")} after the tiebreaks. Click a cell to open the team.</p>
       <div class="scroll"><table class="heat"><caption class="sr">Target points by season (rows) and draft slot (columns).</caption>
-        <thead><tr><th scope="col" class="l">Season</th><th scope="col" class="l">${term("source", "ADP source")}</th>${cols.map(k => `<th scope="col">Slot ${k}</th>`).join("")}<th scope="col">${term("best", "Best slot")}</th></tr></thead>
+        <thead><tr><th scope="col" class="l sticky">Season</th><th scope="col" class="l src">${term("source", "ADP source")}</th>${cols.map(k => `<th scope="col">Slot ${k}</th>`).join("")}<th scope="col">${term("best", "Best slot")}</th></tr></thead>
         <tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>
       <div class="legend">${legend}</div>
     </section>`;
@@ -575,7 +587,7 @@
       <h3 id="cmp-title">Points</h3>
       <p class="meta small"><span class="key line" style="background:var(--s1)"></span><b>A</b> ${escH(name(A, a))}<br>
         <span class="key line" style="background:var(--s2)"></span><b>B</b> ${escH(name(Bc, b))}</p>
-      <div class="scroll"><table style="width:auto;min-width:360px"><thead><tr><th class="l" scope="col">Weeks</th><th scope="col">Team A</th><th scope="col">Team B</th><th scope="col">B ${MINUS} A</th></tr></thead><tbody>${mrows}</tbody></table></div>
+      <div class="scroll"><table style="width:auto;min-width:min(100%, 360px)"><thead><tr><th class="l" scope="col">Weeks</th><th scope="col">Team A</th><th scope="col">Team B</th><th scope="col">B ${MINUS} A</th></tr></thead><tbody>${mrows}</tbody></table></div>
       <h3 style="margin-top:14px">${term("lineup", "Best-ball lineup")} points by week</h3>
       <div class="chart" id="cmpchart">${twoLines(wa, wb, chartWidth(), tip)}</div>
       <div class="legend"><span><span class="key line" style="background:var(--s1)"></span>Team A</span><span><span class="key line" style="background:var(--s2)"></span>Team B</span><span>Hover or focus a week for both values</span></div>
@@ -587,12 +599,13 @@
     const both = [...all.values()].filter(e => e.a && e.b).length;
     const list = [...all.values()].sort((p, q) => Math.min(p.a ? p.a.pick : 999, p.b ? p.b.pick : 999) - Math.min(q.a ? q.a.pick : 999, q.b ? q.b.pick : 999));
     const cell = x => x ? `${pickLabel(x.pick)} <span class="muted small">(${x.pick})</span>` : '<span class="muted">-</span>';
-    const rws = list.map(e => `<tr><th scope="row" class="l" style="font-weight:500">${escH(e.name)}</th><td class="l">${posChip(e.pos)}</td>` +
-      `<td>${cell(e.a)}</td><td>${e.a ? startsOf(e.a) : ""}</td><td>${cell(e.b)}</td><td>${e.b ? startsOf(e.b) : ""}</td>` +
-      `<td class="l">${e.a && e.b ? "both" : e.a ? "A only" : "B only"}</td></tr>`).join("");
+    const rws = list.map(e => `<tr><th scope="row" class="l sticky" style="font-weight:500">${escH(e.name)}</th>` +
+      `<td class="l">${e.a && e.b ? "both" : e.a ? "A only" : "B only"}</td><td class="l">${posChip(e.pos)}</td>` +
+      `<td>${cell(e.a)}</td><td>${e.a ? startsOf(e.a) : ""}</td><td>${cell(e.b)}</td><td>${e.b ? startsOf(e.b) : ""}</td></tr>`).join("");
     const roster = `<section class="card" aria-labelledby="cr-title"><div class="hrow"><h3 id="cr-title">Rosters</h3><span class="muted">${both} of 18 players in both teams</span></div>
-      <div class="scroll"><table><thead><tr><th class="l" scope="col">Player</th><th class="l" scope="col">Pos</th><th scope="col">${term("pick", "A pick")}</th><th scope="col">${term("starts", "A starts")}</th>
-      <th scope="col">B pick</th><th scope="col">B starts</th><th class="l" scope="col">In</th></tr></thead><tbody>${rws}</tbody></table></div></section>`;
+      <div class="scroll"><table><caption class="sr">The players of both teams: in both, in A only or in B only, with each team's pick and weeks started.</caption>
+      <thead><tr><th class="l sticky" scope="col">Player</th><th class="l" scope="col">In</th><th class="l" scope="col">Pos</th><th scope="col">${term("pick", "A pick")}</th><th scope="col">${term("starts", "A starts")}</th>
+      <th scope="col">B pick</th><th scope="col">B starts</th></tr></thead><tbody>${rws}</tbody></table></div></section>`;
     return pick + summary + roster;
   }
 
@@ -643,7 +656,7 @@
       }
       const P = S.players[ps.i];
       return `<div><h3>${ps.s} <span class="muted small" style="font-weight:400">${posChip(ps.pos)} · in ${ps.n} of ${ps.total} teams (${pct(ps.n / ps.total)}) · ${f1(sum(P[3]))} points in weeks 1-17</span></h3>
-        <div class="scroll"><table class="pgrid" style="width:auto;min-width:420px"><thead><tr><th class="l" scope="col">Setting</th>${M.targets.map(t => `<th scope="col">${escH(t.label)} slots</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div></div>`;
+        <div class="scroll"><table class="pgrid" style="width:auto;min-width:min(100%, 420px)"><thead><tr><th class="l" scope="col">Setting</th>${M.targets.map(t => `<th scope="col">${escH(t.label)} slots</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div></div>`;
     }).join("");
     return `<div class="results"><h2>${escH(e.name)}</h2><p class="meta">Number of the 12 slots whose best team includes him, by setting and target. Click a count to open the first of those teams.</p>${blocks}</div>`;
   }
@@ -661,13 +674,22 @@
       return `<p class="meta">${hits.length} players match. Pick one:</p><div class="plist">${hits.slice(0, 60).map(e =>
         `<a href="${escH(link({player: e.pid, q: ""}))}">${escH(e.name)} <span class="muted small">${e.seasons.map(x => x.s).join(", ")}</span></a>`).join("")}</div>`;
     }
-    // no search: the players in the largest share of their season's teams
+    // no search: the players every solved team of their season includes, then the next most common
     const all = [];
     for (const e of idx) for (const ps of e.seasons) all.push({e, ps, share: ps.n / ps.total});
     all.sort((a, b) => b.share - a.share || b.ps.n - a.ps.n || a.e.name.localeCompare(b.e.name));
-    const top = all.slice(0, 30);
-    return `<div><h3>In the most best teams</h3><p class="meta small">${term("share", "Share")} of each season's solved teams (every target, ADP mode, rule and slot) that include the player. Top 30 of ${all.length} player-seasons.</p>
-      <div class="meters">${top.map(x => `<div class="meter"><a href="${escH(link({player: x.e.pid, q: ""}))}">${escH(x.e.name)} <span class="muted small">${x.ps.s} · ${escH(x.ps.pos)}</span></a>` +
+    const pl = x => `<span class="nw"><a href="${escH(link({player: x.e.pid, q: ""}))}">${escH(x.e.name)}</a> <span class="muted small">${escH(x.ps.pos)}</span></span>`;
+    const full = all.filter(x => x.ps.n === x.ps.total), rest = all.filter(x => x.ps.n < x.ps.total).slice(0, 20);
+    const everyRows = SEASONS.slice().reverse().map(s => {
+      const xs = full.filter(x => x.ps.s === s).sort((a, b) => a.e.name.localeCompare(b.e.name));
+      return `<tr><th scope="row" class="l">${s}</th><td class="l">${xs.length ? xs.map(pl).join(", ") : '<span class="muted">none</span>'}</td></tr>`;
+    }).join("");
+    return `<div><h3>In every best team of the season</h3><p class="meta small">${full.length} player-seasons are in all of their season's solved teams
+      (every target, ADP mode, rule and slot: ${[...new Set(all.map(x => x.ps.total))].sort((x, y) => y - x).join(" or ")} teams, depending on the ADP modes the season has).</p>
+      <div class="scroll"><table class="every"><caption class="sr">Players in every solved team of their season</caption>
+      <thead><tr><th scope="col" class="l">Season</th><th scope="col" class="l">Players</th></tr></thead><tbody>${everyRows}</tbody></table></div>
+      <h3 style="margin-top:18px">In the most best teams after those</h3><p class="meta small">${term("share", "Share")} of the season's solved teams that include the player. Top ${rest.length} of the other ${(all.length - full.length).toLocaleString("en-US")} player-seasons.</p>
+      <div class="meters">${rest.map(x => `<div class="meter"><span>${pl(x)} <span class="muted small">${x.ps.s}</span></span>` +
         `<div class="track" role="img" aria-label="${pct(x.share)}"><div class="fill" style="width:${(x.share * 100).toFixed(1)}%"></div></div><span class="fig">${x.ps.n} of ${x.ps.total} teams · ${pct(x.share)}</span></div>`).join("")}</div></div>`;
   }
   function viewPlayers() {
@@ -798,6 +820,13 @@
   function bind() {
     tipEl = doc.getElementById("tip");
     doc.addEventListener("click", e => {
+      if (e.target.closest && e.target.closest("a.skip")) {
+        // the hash holds the page state, so "#view" would reset it: move focus instead
+        e.preventDefault();
+        const v = doc.getElementById("view");
+        if (v) { v.focus({preventScroll: true}); v.scrollIntoView(); }
+        return;
+      }
       const b = e.target.closest && e.target.closest("[data-set]");
       if (b && !b.disabled) { e.preventDefault(); go(patchFrom(b.getAttribute("data-set"))); }
     });
