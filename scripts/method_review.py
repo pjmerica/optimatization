@@ -346,7 +346,9 @@ def players_freq():
 
 # --- near-optimal structure ---------------------------------------------------------------------------
 
-def concentration(objectives: str = "week17,weeks15_17,season", max_enum: int = 30, rel: float = 0.01):
+def concentration(objectives: str = "week17,weeks15_17,season", max_enum: int = 30, values: str = "1",
+                  rel: float = 0.01):
+    """values="0" skips the per-player re-solves (slow for the season target)."""
     max_enum = int(max_enum)
     """For the headline cases (final ADP, strict, best slot): (1) distinct starting groups within 1%
     of the optimum, enumerated with no-good cuts; (2) the cost of losing each player (re-solve without him)."""
@@ -394,7 +396,7 @@ def concentration(objectives: str = "week17,weeks15_17,season", max_enum: int = 
                          "second_best": round(vals[1], 2) if len(vals) > 1 else None,
                          "gap_to_second_pct": round(100 * (v0 - vals[1]) / v0, 3) if len(vals) > 1 else None,
                          "contributors": len(C0), "seconds": round(time.time() - t, 1)})
-            for j in C0:
+            for j in (C0 if values != "0" else []):
                 ub2 = ub.copy(); ub2[j] = 0
                 v, _, _, _ = model.solve_stage(0, [], legal, ub2)
                 regret.append({"season": y, "objective": obj, "slot": slot, "player_id": prob.ids[j],
@@ -402,13 +404,13 @@ def concentration(objectives: str = "week17,weeks15_17,season", max_enum: int = 
                                "target_pts": float(sum(prob.pts[w][j] for w in weeks)),
                                "loss_without_him": round(v0 - v, 2)})
             print(y, obj, rows[-1], flush=True)
-    names = pd.concat([players(y)[["player_id", "name"]] for y in BBM]).drop_duplicates("player_id")
-    rg = pd.DataFrame(regret).merge(names, on="player_id", how="left")
-    save(pd.DataFrame(rows), f"concentration_{tag}.csv")
-    save(rg, f"pick_value_{tag}.csv")
+            save(pd.DataFrame(rows), f"concentration_{tag}.csv")         # after each case: survives a stop
+    if regret:
+        names = pd.concat([players(y)[["player_id", "name"]] for y in BBM]).drop_duplicates("player_id")
+        save(pd.DataFrame(regret).merge(names, on="player_id", how="left"), f"pick_value_{tag}.csv")
 
 
-def frontier(objectives: str = "week17,season", time_limit: float = 300, seasons=(2024, 2025), n_sims=4000):
+def frontier(objectives: str = "week17,season", time_limit: float = 300, seasons: str = "2024,2025", n_sims=4000):
     """Chance-constrained prototype (bbteams.chance): best points for a plan that works with chance
     >= tau (independence), for the best slot of the published final strict team."""
     from bbteams.build import load_problem
@@ -417,7 +419,7 @@ def frontier(objectives: str = "week17,season", time_limit: float = 300, seasons
     s = pd.read_csv(RESULTS / "summary.csv")
     taus = [None, -8, -6, -4, -3, -2, np.log10(0.05), -1, np.log10(0.25), np.log10(0.5)]
     rows = []
-    for y in seasons:
+    for y in [int(v) for v in str(seasons).split(",")]:
         prob = load_problem(y, "final")
         dates, keys, share, S = av.final_survival(y)
         h = av.hazards(share, S)
@@ -588,11 +590,11 @@ def tables():
     lag["trend"] = lag.adp_disp - lag.adp_week_before
     lag["mover"] = pd.cut(lag.trend, [-999, -6, -2, 2, 6, 999],
                           labels=["rose 6+", "rose 2-6", "flat", "fell 2-6", "fell 6+"])
-    gl = lag.groupby("mover", observed=True).agg(players=("gap", "size"), mean_pick_minus_displayed_ADP=("gap", "median"),
-                                                 mean_trend=("trend", "median")).reset_index()
+    gl = lag.groupby("mover", observed=True).agg(players=("gap", "size"), median_mean_pick_minus_displayed_ADP=("gap", "median"),
+                                                 median_week_move=("trend", "median")).reset_index()
     sec("Where players really went vs the ADP Underdog displayed (final window), by last week's move", gl)
     corr = lag.groupby("season").apply(lambda d: d.gap.corr(d.trend, method="spearman"), include_groups=False)
-    md.append("Correlation of (mean pick - displayed ADP) with the week's ADP move, by season: "
+    md.append("Spearman correlation of (mean pick - displayed ADP) with the week's ADP move, ADP up to 168, by season: "
               + ", ".join(f"{y} {v:.2f}" for y, v in corr.items()) + "\n")
     fin = []
     lag_all = pd.read_csv(OUT / "adp_lag.csv").dropna(subset=["adp_disp"])

@@ -13,7 +13,7 @@
 
 ### Where players really went vs the ADP Underdog displayed (final window), by last week's move
 
-| mover | players | mean_pick_minus_displayed_ADP | mean_trend |
+| mover | players | median_mean_pick_minus_displayed_ADP | median_week_move |
 |---|---|---|---|
 | rose 6+ | 42 | -1.31 | -10.10 |
 | rose 2-6 | 112 | -1.12 | -3.05 |
@@ -21,7 +21,7 @@
 | fell 2-6 | 91 | 1.35 | 3.08 |
 | fell 6+ | 20 | 3.32 | 7.78 |
 
-Correlation of (mean pick - displayed ADP) with the week's ADP move, by season: 2021 -0.98, 2022 -0.76, 2023 0.80, 2024 0.90, 2025 0.77
+Spearman correlation of (mean pick - displayed ADP) with the week's ADP move, ADP up to 168, by season: 2021 0.45, 2022 0.34, 2023 0.79, 2024 0.83, 2025 0.74
 
 ### Published final ADP vs the displayed ADP averaged over the final window
 
@@ -38,6 +38,7 @@ Correlation of (mean pick - displayed ADP) with the week's ADP move, by season: 
 | season | date | players | with_2plus_values | median_spread | p90_spread | max_spread | median_main_value_share |
 |---|---|---|---|---|---|---|---|
 | 2021 | 2021-09-09 | 280 | 277 | 0.23 | 1.12 | 36.78 | 0.59 |
+| 2022 | 2022-09-08 | 267 | 0 | 0.00 | 0.00 | 0.00 | 1.00 |
 | 2023 | 2023-09-07 | 286 | 0 | 0.00 | 0.00 | 0.00 | 1.00 |
 | 2024 | 2024-09-03 | 139 | 106 | 0.11 | 0.70 | 9.81 | 0.95 |
 | 2025 | 2025-09-04 | 311 | 297 | 0.28 | 1.30 | 4.57 | 0.79 |
@@ -51,6 +52,20 @@ Correlation of (mean pick - displayed ADP) with the week's ADP move, by season: 
 | 2023 | 56448 | 56448 | 131 | 131 | 2023-04-30 | 2023-09-07 | 2023-09-07 | 2023-09-07 | 427 | 97271 | 2023-09-05 | 2023-09-07 | 2500 | 2500 | 342 |
 | 2024 | 56056 | 56056 | 130 | 130 | 2024-04-29 | 2024-08-31 | 2024-09-05 | 2024-09-03 | 0 | 8172 | 2024-08-29 | 2024-09-05 | 3997 | 3997 | 335 |
 | 2025 | 56056 | 56056 | 130 | 130 | 2025-04-28 | 2025-09-04 | 2025-09-04 | 2025-09-04 | 1037 | 229013 | 2025-09-02 | 2025-09-04 | 3031 | 3031 | 321 |
+
+### Share of the best team's started points from unlisted (FFC) or ADP 160+ players, final strict
+
+| era | objective | teams | mean_share | mean_unlisted_starters | mean_over_160_starters |
+|---|---|---|---|---|---|
+| 2020 | season | 1 | 0.30 | 0.00 | 8.00 |
+| 2020 | week17 | 1 | 0.12 | 0.00 | 1.00 |
+| 2020 | weeks15_17 | 1 | 0.28 | 0.00 | 7.00 |
+| BBM 2021-2025 | season | 5 | 0.19 | 0.00 | 5.20 |
+| BBM 2021-2025 | week17 | 5 | 0.09 | 0.00 | 0.80 |
+| BBM 2021-2025 | weeks15_17 | 5 | 0.23 | 0.00 | 5.60 |
+| FFC 2008-2019 | season | 12 | 0.23 | 5.17 | 0.42 |
+| FFC 2008-2019 | week17 | 12 | 0.24 | 1.92 | 0.08 |
+| FFC 2008-2019 | weeks15_17 | 12 | 0.32 | 5.83 | 0.42 |
 
 ### Parametric availability (normal pick spread fitted on ADP) vs empirical cutoffs
 
@@ -76,7 +91,7 @@ Correlation of (mean pick - displayed ADP) with the week's ADP move, by season: 
 | season | setting | slot | target | chance | product | picks_S_below_50 | picks_never_there | min_S | min_S_player | window_drafts |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2021 | final fall1 | 1 | 247.14 | 1 in 92,668 | 1 in 10^6 | 3 | 0 | 0.00 | Najee Harris | 840 |
-| 2022 | final fall1 | 3 | 231.78 | none seen (1 picks never there) | 1 in 10^301 | 8 | 1 | 0.00 | Davante Adams | 1783 |
+| 2022 | final fall1 | 3 | 231.78 | none seen (1 picks never there) | 0 | 8 | 1 | 0.00 | Davante Adams | 1783 |
 | 2023 | final fall1 | 1 | 227.44 | 1 in 10^8 | 1 in 108,848 | 5 | 0 | 0.00 | Davante Adams | 2500 |
 | 2024 | final fall1 | 1 | 231.08 | 1 in 10^9 | 1 in 10^7 | 10 | 0 | 0.00 | Jonathan Taylor | 3997 |
 | 2025 | final fall1 | 1 | 232.92 | 1 in 10^8 | 1 in 10^6 | 5 | 0 | 0.00 | Derrick Henry | 3031 |
@@ -96,10 +111,10 @@ Correlation of (mean pick - displayed ADP) with the week's ADP move, by season: 
 | 2024 | final strict | 3 | 227.78 | 1 in 10 | 1 in 8 | 0 | 0 | 0.57 | Jayden Daniels | 3997 |
 | 2025 | final strict | 9 | 220.72 | 1 in 7 | 1 in 7 | 0 | 0 | 0.65 | Kyle Pitts | 3031 |
 | 2021 | fluid fall1 | 1 | 247.14 | 1 in 10^7 | 1 in 10^7 | 5 | 0 | 0.01 | DK Metcalf | 358 |
-| 2022 | fluid fall1 | 3 | 235.28 | none seen (1 picks never there) | 1 in 10^301 | 7 | 1 | 0.00 | Davante Adams | 441 |
-| 2023 | fluid fall1 | 1 | 227.44 | none seen (1 picks never there) | 1 in 10^303 | 9 | 1 | 0.00 | CeeDee Lamb | 979 |
+| 2022 | fluid fall1 | 3 | 235.28 | none seen (1 picks never there) | 0 | 7 | 1 | 0.00 | Davante Adams | 441 |
+| 2023 | fluid fall1 | 1 | 227.44 | none seen (1 picks never there) | 0 | 9 | 1 | 0.00 | CeeDee Lamb | 979 |
 | 2024 | fluid fall1 | 1 | 231.08 | 1 in 10^7 | 1 in 1,487 | 7 | 0 | 0.00 | Tee Higgins | 927 |
-| 2025 | fluid fall1 | 2 | 233.12 | none seen (1 picks never there) | 1 in 10^301 | 7 | 1 | 0.00 | Derrick Henry | 743 |
+| 2025 | fluid fall1 | 2 | 233.12 | none seen (1 picks never there) | 0 | 7 | 1 | 0.00 | Derrick Henry | 743 |
 | 2021 | fluid strict | 1 | 247.14 | 1 in 41 | 1 in 27 | 2 | 0 | 0.44 | Najee Harris | 219 |
 | 2022 | fluid strict | 6 | 227.38 | 1 in 181 | 1 in 148 | 2 | 0 | 0.21 | Mike Evans | 608 |
 | 2023 | fluid strict | 10 | 227.44 | 1 in 18 | 1 in 16 | 1 | 0 | 0.30 | James Cook | 1630 |
@@ -134,7 +149,7 @@ Correlation of (mean pick - displayed ADP) with the week's ADP move, by season: 
 | 2022 | fluid fall1 | 8 | 638.84 | 1 in 10^12 | 1 in 10^18 | 11 | 0 | 0.00 | Austin Ekeler | 2166 |
 | 2023 | fluid fall1 | 6 | 663.42 | 1 in 10^12 | 1 in 404,129 | 8 | 0 | 0.00 | Lamar Jackson | 979 |
 | 2024 | fluid fall1 | 7 | 664.16 | 1 in 10^14 | 1 in 21,154 | 13 | 0 | 0.00 | Mike Evans | 781 |
-| 2025 | fluid fall1 | 2 | 686.52 | none seen (1 picks never there) | 1 in 10^302 | 9 | 1 | 0.00 | Derrick Henry | 913 |
+| 2025 | fluid fall1 | 2 | 686.52 | none seen (1 picks never there) | 0 | 9 | 1 | 0.00 | Derrick Henry | 913 |
 | 2021 | fluid strict | 1 | 675.94 | 1 in 6 | 1 in 6 | 1 | 0 | 0.30 | Damien Harris | 530 |
 | 2022 | fluid strict | 5 | 627.14 | 1 in 59 | 1 in 58 | 1 | 0 | 0.34 | Jerick McKinnon | 2166 |
 | 2023 | fluid strict | 2 | 644.22 | 1 in 379 | 1 in 131 | 2 | 0 | 0.12 | Lamar Jackson | 979 |
@@ -169,7 +184,7 @@ Correlation of (mean pick - displayed ADP) with the week's ADP move, by season: 
 | 2022 | fluid fall1 | 8 | 2944.16 | 1 in 10^12 | 1 in 10^14 | 13 | 0 | 0.00 | Justin Jefferson | 1020 |
 | 2023 | fluid fall1 | 7 | 3019.06 | 1 in 10^12 | 1 in 80,755 | 8 | 0 | 0.00 | Lamar Jackson | 979 |
 | 2024 | fluid fall1 | 9 | 2937.08 | 1 in 10^16 | 1 in 10^9 | 11 | 0 | 0.00 | Amon-Ra St. Brown | 1109 |
-| 2025 | fluid fall1 | 6 | 2928.46 | none seen (1 picks never there) | 1 in 10^302 | 14 | 1 | 0.00 | Christian McCaffrey | 967 |
+| 2025 | fluid fall1 | 6 | 2928.46 | none seen (1 picks never there) | 0 | 14 | 1 | 0.00 | Christian McCaffrey | 967 |
 | 2021 | fluid strict | 8 | 2986.80 | 1 in 23 | 1 in 20 | 0 | 0 | 0.54 | Mike Williams | 556 |
 | 2022 | fluid strict | 3 | 2829.84 | 1 in 41 | 1 in 34 | 0 | 0 | 0.53 | T.J. Hockenson | 1020 |
 | 2023 | fluid strict | 2 | 2937.26 | 1 in 417 | 1 in 339 | 4 | 0 | 0.05 | Lamar Jackson | 979 |
@@ -178,26 +193,26 @@ Correlation of (mean pick - displayed ADP) with the week's ADP move, by season: 
 
 ### How lucky, all slots and seasons 2021-2025
 
-| setting | objective | teams | median_chance | share_below_1_in_100 | share_below_1_in_10000 | share_with_a_pick_never_there | median_picks_S_below_50 |
-|---|---|---|---|---|---|---|---|
-| final fall1 | season | 60 | 1 in 10^9 | 1.00 | 1.00 | 0.20 | 9.00 |
-| final fall1 | week17 | 60 | 1 in 10^7 | 1.00 | 0.82 | 0.05 | 5.00 |
-| final fall1 | weeks15_17 | 60 | 1 in 10^6 | 0.97 | 0.77 | 0.18 | 5.50 |
-| final p50 | season | 60 | 1 in 17 | 0.03 | 0.00 | 0.00 | 0.00 |
-| final p50 | week17 | 60 | 1 in 4 | 0.00 | 0.00 | 0.00 | 0.00 |
-| final p50 | weeks15_17 | 60 | 1 in 6 | 0.00 | 0.00 | 0.00 | 0.00 |
-| final p80 | season | 60 | 51% | 0.00 | 0.00 | 0.00 | 0.00 |
-| final p80 | week17 | 60 | 61% | 0.00 | 0.00 | 0.00 | 0.00 |
-| final p80 | weeks15_17 | 60 | 54% | 0.00 | 0.00 | 0.00 | 0.00 |
-| final strict | season | 60 | 1 in 11 | 0.00 | 0.00 | 0.00 | 0.00 |
-| final strict | week17 | 60 | 1 in 4 | 0.00 | 0.00 | 0.00 | 0.00 |
-| final strict | weeks15_17 | 60 | 1 in 4 | 0.00 | 0.00 | 0.00 | 0.00 |
-| fluid fall1 | season | 60 | 1 in 10^12 | 1.00 | 1.00 | 0.28 | 10.00 |
-| fluid fall1 | week17 | 60 | 1 in 10^9 | 1.00 | 1.00 | 0.30 | 7.00 |
-| fluid fall1 | weeks15_17 | 60 | 1 in 10^10 | 1.00 | 0.98 | 0.18 | 8.00 |
-| fluid strict | season | 60 | 1 in 45 | 0.22 | 0.00 | 0.00 | 1.00 |
-| fluid strict | week17 | 60 | 1 in 28 | 0.17 | 0.00 | 0.00 | 1.00 |
-| fluid strict | weeks15_17 | 60 | 1 in 9 | 0.17 | 0.00 | 0.00 | 1.00 |
+| setting | objective | teams | median_chance | p10_chance | worst_chance | share_below_1_in_100 | share_below_1_in_10000 | share_with_a_pick_never_there | median_picks_S_below_50 |
+|---|---|---|---|---|---|---|---|---|---|
+| final fall1 | season | 60 | 1 in 10^9 | 0 | 0 | 1.00 | 1.00 | 0.20 | 9.00 |
+| final fall1 | week17 | 60 | 1 in 10^7 | 1 in 10^10 | 0 | 1.00 | 0.82 | 0.05 | 5.00 |
+| final fall1 | weeks15_17 | 60 | 1 in 10^7 | 0 | 0 | 0.97 | 0.77 | 0.18 | 5.50 |
+| final p50 | season | 60 | 1 in 17 | 1 in 61 | 1 in 162 | 0.03 | 0.00 | 0.00 | 0.00 |
+| final p50 | week17 | 60 | 1 in 4 | 1 in 22 | 1 in 57 | 0.00 | 0.00 | 0.00 | 0.00 |
+| final p50 | weeks15_17 | 60 | 1 in 6 | 1 in 15 | 1 in 64 | 0.00 | 0.00 | 0.00 | 0.00 |
+| final p80 | season | 60 | 51% | 1 in 3 | 1 in 5 | 0.00 | 0.00 | 0.00 | 0.00 |
+| final p80 | week17 | 60 | 61% | 1 in 2 | 1 in 3 | 0.00 | 0.00 | 0.00 | 0.00 |
+| final p80 | weeks15_17 | 60 | 54% | 1 in 2 | 1 in 3 | 0.00 | 0.00 | 0.00 | 0.00 |
+| final strict | season | 60 | 1 in 11 | 1 in 33 | 1 in 75 | 0.00 | 0.00 | 0.00 | 0.00 |
+| final strict | week17 | 60 | 1 in 4 | 1 in 10 | 1 in 32 | 0.00 | 0.00 | 0.00 | 0.00 |
+| final strict | weeks15_17 | 60 | 1 in 4 | 1 in 9 | 1 in 56 | 0.00 | 0.00 | 0.00 | 0.00 |
+| fluid fall1 | season | 60 | 1 in 10^12 | 0 | 0 | 1.00 | 1.00 | 0.28 | 10.00 |
+| fluid fall1 | week17 | 60 | 1 in 10^11 | 0 | 0 | 1.00 | 1.00 | 0.30 | 7.00 |
+| fluid fall1 | weeks15_17 | 60 | 1 in 10^10 | 0 | 0 | 1.00 | 0.98 | 0.18 | 8.00 |
+| fluid strict | season | 60 | 1 in 45 | 1 in 358 | 1 in 473 | 0.22 | 0.00 | 0.00 | 1.00 |
+| fluid strict | week17 | 60 | 1 in 28 | 1 in 180 | 1 in 5,865 | 0.17 | 0.00 | 0.00 | 1.00 |
+| fluid strict | weeks15_17 | 60 | 1 in 9 | 1 in 192 | 1 in 5,323 | 0.17 | 0.00 | 0.00 | 1.00 |
 
 Simulated vs product (independence), log10, all teams: median difference -0.03
 
@@ -331,3 +346,103 @@ Simulated vs product (independence), log10, all teams: median difference -0.03
 | weeks15_17 | final | strict | 18 | 38 | 7.96e-05 | 0.192 | 13 | 29.8 | 0.167 | 0.333 | 4.3 | 6.62 | -1.01 | 6.28 |
 | weeks15_17 | fluid | fall1 | 6 | 26.2 | 0.00607 | 0.397 | 6.08 | 10.2 | 0 | 0.333 | 5.53 | 2.9 | -4.14 | -1.41 |
 | weeks15_17 | fluid | strict | 6 | 27.5 | 0.00391 | 0.416 | 9.87 | 26 | 0.167 | 0.333 | 4.27 | 5.16 | -2.01 | 4.43 |
+
+### Near-optimal starting groups (final strict, best slot)
+
+| season | objective | slot | optimum | groups_within_1pct | capped | second_best | gap_to_second_pct | contributors | seconds |
+|---|---|---|---|---|---|---|---|---|---|
+| 2021 | season | 8 | 2986.80 | 3 | True | 2986.08 | 0.02 | 18 | 3.00 |
+| 2022 | season | 3 | 2829.84 | 3 | True | 2825.72 | 0.15 | 18 | 8.00 |
+| 2023 | season | 2 | 2882.64 | 3 | True | 2878.58 | 0.14 | 18 | 8.10 |
+| 2024 | season | 5 | 2813.28 | 3 | True | 2808.88 | 0.16 | 18 | 7.60 |
+| 2025 | season | 6 | 2788.38 | 3 | True | 2788.18 | 0.01 | 18 | 19.20 |
+| 2021 | week17 | 7 | 246.24 | 4 | False | 245.04 | 0.49 | 8 | 0.20 |
+| 2021 | weeks15_17 | 2 | 671.24 | 30 | True | 670.94 | 0.04 | 18 | 28.30 |
+| 2022 | week17 | 1 | 223.18 | 9 | False | 222.48 | 0.31 | 8 | 3.00 |
+| 2022 | weeks15_17 | 3 | 625.94 | 30 | True | 625.94 | 0.00 | 18 | 57.80 |
+| 2023 | week17 | 1 | 220.24 | 4 | False | 219.54 | 0.32 | 8 | 0.20 |
+| 2023 | weeks15_17 | 9 | 639.12 | 30 | True | 638.72 | 0.06 | 18 | 55.00 |
+| 2024 | week17 | 3 | 227.78 | 8 | False | 227.68 | 0.04 | 8 | 0.80 |
+| 2024 | weeks15_17 | 2 | 651.56 | 30 | True | 650.96 | 0.09 | 18 | 29.30 |
+| 2025 | week17 | 9 | 220.72 | 7 | False | 220.22 | 0.23 | 8 | 0.60 |
+| 2025 | weeks15_17 | 9 | 652.12 | 30 | True | 651.92 | 0.03 | 18 | 55.50 |
+
+### Most valuable single picks (points lost if he is taken away)
+
+| season | objective | name | pos | adp | target_pts | loss_without_him |
+|---|---|---|---|---|---|---|
+| 2021 | week17 | Ja'Marr Chase | WR | 58.66 | 50.10 | 28.40 |
+| 2021 | weeks15_17 | Joe Burrow | QB | 125.07 | 85.72 | 25.58 |
+| 2021 | weeks15_17 | Ja'Marr Chase | WR | 58.66 | 66.90 | 23.10 |
+| 2022 | week17 | Mike Evans | WR | 24.79 | 43.70 | 23.00 |
+| 2022 | weeks15_17 | Mike Evans | WR | 24.79 | 58.90 | 21.50 |
+| 2025 | week17 | Derrick Henry | RB | 12.71 | 45.60 | 20.70 |
+| 2025 | weeks15_17 | Kyle Pitts | TE | 138.14 | 57.90 | 18.10 |
+| 2023 | weeks15_17 | Amari Cooper | WR | 33.49 | 64.90 | 16.60 |
+| 2025 | weeks15_17 | Chris Olave | WR | 71.12 | 71.20 | 15.00 |
+| 2024 | weeks15_17 | Jonathan Taylor | RB | 15.15 | 76.00 | 13.70 |
+| 2025 | weeks15_17 | Trevor Lawrence | QB | 130.98 | 99.58 | 13.30 |
+| 2021 | weeks15_17 | Amon-Ra St. Brown | WR | 158.12 | 72.40 | 12.80 |
+| 2022 | weeks15_17 | Jerick McKinnon | RB | 178.74 | 61.60 | 12.40 |
+| 2023 | weeks15_17 | Breece Hall | RB | 44.54 | 62.50 | 11.20 |
+| 2024 | weeks15_17 | Jared Goff | QB | 124.86 | 92.22 | 10.26 |
+| 2022 | weeks15_17 | Zay Jones | WR | 180.82 | 37.40 | 10.00 |
+| 2021 | week17 | Amon-Ra St. Brown | WR | 158.12 | 31.40 | 9.70 |
+| 2024 | weeks15_17 | Brian Thomas Jr. | WR | 68.08 | 71.60 | 9.40 |
+| 2021 | week17 | Rashaad Penny | RB | 200.53 | 31.50 | 8.50 |
+| 2023 | weeks15_17 | Davante Adams | WR | 16.30 | 52.10 | 8.00 |
+| 2023 | week17 | Lamar Jackson | QB | 30.73 | 36.34 | 7.90 |
+| 2024 | week17 | Tee Higgins | WR | 41.62 | 34.60 | 6.70 |
+| 2023 | week17 | DJ Moore | WR | 37.01 | 26.40 | 5.50 |
+| 2025 | week17 | Brock Purdy | QB | 102.61 | 37.92 | 5.48 |
+| 2024 | week17 | Bucky Irving | RB | 157.64 | 21.00 | 4.70 |
+| 2024 | week17 | Malik Nabers | WR | 23.84 | 32.60 | 4.70 |
+| 2025 | week17 | Luther Burden III | WR | 116.62 | 23.80 | 4.00 |
+| 2023 | week17 | Kyren Williams | RB | 209.68 | 29.10 | 4.00 |
+| 2022 | week17 | Amari Cooper | WR | 85.08 | 24.00 | 3.90 |
+| 2022 | week17 | Dalton Schultz | TE | 72.66 | 21.10 | 3.80 |
+
+### Chance-constrained frontier (plan chance >= tau, independence; simulated chance)
+
+| season | objective | slot | published_strict | log10_tau | value | plan_log10_chance | chance | optimal |
+|---|---|---|---|---|---|---|---|---|
+| 2024 | season | 5 | 2813.28 |  | 3083.34 | -35.62 | 1 in 10^69 | True |
+| 2024 | season | 5 | 2813.28 | -8.00 | 2962.76 | -8.00 | 1 in 10^25 | True |
+| 2024 | season | 5 | 2813.28 | -6.00 | 2940.36 | -5.87 | 1 in 10^16 | True |
+| 2024 | season | 5 | 2813.28 | -4.00 | 2914.66 | -3.99 | 1 in 10^12 | True |
+| 2024 | season | 5 | 2813.28 | -3.00 | 2887.28 | -2.96 | 1 in 1,449 | True |
+| 2024 | season | 5 | 2813.28 | -2.00 | 2875.38 | -1.97 | 1 in 185 | True |
+| 2024 | season | 5 | 2813.28 | -1.30 | 2857.28 | -1.24 | 1 in 26 | True |
+| 2024 | season | 5 | 2813.28 | -1.00 | 2845.38 | -0.97 | 1 in 13 | True |
+| 2024 | season | 5 | 2813.28 | -0.60 | 2820.78 | -0.60 | 1 in 4 | True |
+| 2024 | season | 5 | 2813.28 | -0.30 | 2779.68 | -0.24 | 57% | True |
+| 2025 | season | 6 | 2788.38 |  | 3031.58 | -37.51 | 1 in 10^51 | True |
+| 2025 | season | 6 | 2788.38 | -8.00 | 2910.12 | -7.94 | 1 in 10^15 | True |
+| 2025 | season | 6 | 2788.38 | -6.00 | 2883.38 | -5.89 | 1 in 10^18 | True |
+| 2025 | season | 6 | 2788.38 | -4.00 | 2828.32 | -3.92 | 1 in 3,439 | True |
+| 2025 | season | 6 | 2788.38 | -3.00 | 2808.78 | -2.99 | 1 in 822 | True |
+| 2025 | season | 6 | 2788.38 | -2.00 | 2802.78 | -2.00 | 1 in 86 | True |
+| 2025 | season | 6 | 2788.38 | -1.30 | 2787.62 | -1.27 | 1 in 19 | True |
+| 2025 | season | 6 | 2788.38 | -1.00 | 2785.12 | -0.99 | 1 in 10 | True |
+| 2025 | season | 6 | 2788.38 | -0.60 | 2766.72 | -0.60 | 1 in 5 | True |
+| 2025 | season | 6 | 2788.38 | -0.30 | 2728.02 | -0.30 | 1 in 2 | True |
+| 2024 | week17 | 3 | 227.78 |  | 232.58 | -11.49 | 1 in 10^9 | True |
+| 2024 | week17 | 3 | 227.78 | -8.00 | 232.58 | -6.66 | 1 in 10^9 | True |
+| 2024 | week17 | 3 | 227.78 | -6.00 | 231.78 | -4.37 | 1 in 10^7 | True |
+| 2024 | week17 | 3 | 227.78 | -4.00 | 230.28 | -1.81 | 1 in 86 | True |
+| 2024 | week17 | 3 | 227.78 | -3.00 | 230.28 | -1.80 | 1 in 86 | True |
+| 2024 | week17 | 3 | 227.78 | -2.00 | 230.28 | -1.80 | 1 in 86 | True |
+| 2024 | week17 | 3 | 227.78 | -1.30 | 228.18 | -1.07 | 1 in 14 | True |
+| 2024 | week17 | 3 | 227.78 | -1.00 | 227.78 | -0.35 | 1 in 3 | True |
+| 2024 | week17 | 3 | 227.78 | -0.60 | 227.78 | -0.35 | 1 in 3 | True |
+| 2024 | week17 | 3 | 227.78 | -0.30 | 225.68 | -0.13 | 70% | True |
+| 2025 | week17 | 9 | 220.72 |  | 233.12 | -12.67 | 1 in 10^8 | True |
+| 2025 | week17 | 9 | 220.72 | -8.00 | 233.12 | -7.45 | 1 in 10^8 | True |
+| 2025 | week17 | 9 | 220.72 | -6.00 | 233.12 | -5.86 | 1 in 10^8 | True |
+| 2025 | week17 | 9 | 220.72 | -4.00 | 230.72 | -3.90 | 1 in 109,544 | True |
+| 2025 | week17 | 9 | 220.72 | -3.00 | 220.92 | -1.99 | 1 in 53 | True |
+| 2025 | week17 | 9 | 220.72 | -2.00 | 220.92 | -1.99 | 1 in 53 | True |
+| 2025 | week17 | 9 | 220.72 | -1.30 | 220.72 | -0.16 | 68% | True |
+| 2025 | week17 | 9 | 220.72 | -1.00 | 220.72 | -0.16 | 68% | True |
+| 2025 | week17 | 9 | 220.72 | -0.60 | 220.72 | -0.16 | 68% | True |
+| 2025 | week17 | 9 | 220.72 | -0.30 | 220.72 | -0.16 | 68% | True |

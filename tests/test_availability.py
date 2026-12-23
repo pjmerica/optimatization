@@ -107,3 +107,45 @@ def test_best_assignment_beats_or_ties_adp_order():
     where, logp = av.best_assignment(S, picks)
     adp_order = np.log10(S[0, 10]) + np.log10(S[1, 100])
     assert logp >= adp_order - 1e-12
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_chance_constrained_model_matches_brute_force(seed):
+    from bbteams.chance import solve_chance
+    from bbteams.lineup import best_lineup
+    from bbteams.model import Problem
+    rng = random.Random(40 + seed)
+    n, weeks = 8, [1, 2]
+    pos = [rng.choice(["QB", "RB", "WR", "WR", "TE"]) for _ in range(n)]
+    pts = {w: np.array([round(rng.uniform(0, 25), 2) for _ in range(n)]) for w in weeks}
+    adp = np.array([[rng.choice([0.0, 10.0, 10.0, 10.0]) for _ in range(n)]])    # 0 = not in the pool
+    prob = Problem([f"p{j}" for j in range(n)], pos, pts, adp)
+    S = np.ones((n, av.PICKS + 2))
+    for j in range(n):
+        S[j, 2:] = np.minimum.accumulate([rng.choice([1.0, 0.9, 0.6, 0.3, 0.05, 0.0]) for _ in range(av.PICKS)])
+    picks = sorted(rng.sample(range(1, 20), 4))
+    tau = rng.choice([None, -3.0, -1.0, np.log10(0.5)])
+    out = solve_chance(prob, picks, weeks, S, tau)
+
+    def value(R):
+        return sum(best_lineup([(j, pos[j], float(pts[w][j])) for j in R])[0] for w in weeks)
+    best = 0.0
+    pool = [j for j in range(n) if adp[0, j] > 0]
+    for size in range(1, len(picks) + 1):
+        for R in itertools.combinations(pool, size):
+            for P in itertools.permutations(picks, size):
+                s = [S[j, p] for j, p in zip(R, P)]
+                if min(s) < 1e-4 or (tau is not None and np.log10(s).sum() < tau - 1e-9):
+                    continue
+                best = max(best, value(R))
+                break
+    if out is None:
+        assert best == 0.0
+        return
+    v, R, plan, logp, _ = out
+    assert v == pytest.approx(best, abs=1e-6)
+    assert value(R) == pytest.approx(v, abs=1e-6)
+    assert sorted(plan) == sorted(R) and len(set(plan.values())) == len(R)
+    if tau is not None:
+        assert logp >= tau - 1e-9
+    assert logp == pytest.approx(sum(np.log10(S[j, p]) for j, p in plan.items()))

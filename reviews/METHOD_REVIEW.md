@@ -29,7 +29,9 @@ is the slot with the highest target, the lowest slot number on a tie (as the pub
    17, slot 3: Davante Adams, ADP 10.6, at pick 22; 0 of 1,783 drafts). One round past his ADP, a
    player was still there in a median 0% of drafts in rounds 1-4 and 2-22% in rounds 5-17. The README
    says "The +1 round rule shows how much that matters", which reads as a realistic spread. It is a
-   ceiling.
+   ceiling. (For +1 round teams the simulation and the plain product of per-pick chances differ by
+   orders of magnitude; the product's medians are 1 in 10^4.8 / 10^6.9 / 10^7.5 for final ADP. Both
+   put 97-100% of them below 1 in 100. For final strict teams the two agree within a factor of 1.3.)
 2. **Strict ADP already is a realistic, roughly coin-flip rule.** At his ADP a player was still
    there in a median 55-70% of real drafts (rounds 1-2: 70%; rounds 16-17: 55%). A rule taken
    straight from the drafts, "a player can be taken while at least half the drafts still had him"
@@ -52,7 +54,9 @@ is the slot with the highest target, the lowest slot number on a tie (as the pub
    season (bootstrap over seasons: 2.8 to 22.4 points further from the best).
 5. **The optimum is one of many near-equal teams, especially for weeks 15-17.** Week 17: 4-9
    different starting groups within 1% of the best (second best 0.04-0.49% below). Weeks 15-17: 30
-   or more within 1% (search stopped at 30), second best 0.00-0.09% below. [SEASON-CONC-1]
+   or more within 1% (search stopped at 30), second best 0.00-0.09% below. Season: 3 or more in
+   every season (search stopped at 3; a stopped longer run found 10 or more in 2021 and 2022), second
+   best 0.01-0.16% below.
 6. **Real finalists reach 72-89% of the optimum.** Best real BBM final (week 17) vs the strict
    optimum: 2021 201.8 vs 246.2 (82%), 2022 161.7 vs 223.2 (72%), 2023 195.6 vs 220.2 (89%), 2024
    201.7 vs 227.8 (89%), 2025 187.9 vs 220.7 (85%). None of the 2,149 finalist rosters is legal
@@ -60,19 +64,26 @@ is the slot with the highest target, the lowest slot number on a tie (as the pub
    are legal under +1 round.
 7. **The extra points of +1 round cost far more luck than they give.** A chance-constrained version
    of the model (best team whose draft plan works with chance at least tau): in 2024 week 17, slot 3,
-   a team scoring as much as the strict team (227.78) is the best with a 25% chance (simulated
-   39%); +2.5 points need a 1-in-86 chance; the ceiling (232.58) about 1 in a billion. 2025 week 17,
+   the best plan with at least a 25% chance scores 227.78, the strict score (simulated chance 39%);
+   +2.5 points need a 1-in-86 chance; the ceiling (232.58) about 1 in a billion. 2025 week 17,
    slot 9: the strict score (220.72, simulated 68%) is the best at any tau from 5%; 233.12 is 1 in
-   180 million. [SEASON-FRONTIER-1]
+   180 million. **For the full season, strict ADP is not always on that frontier:** in 2024 (slot 5)
+   the published strict team scores 2813.28 with a simulated chance of 1 in 33 (3.0%), while the best
+   plan with at least a 10% chance scores 2845.38 (+32.1, simulated 7.5%) and at 5% 2857.28 (+44.0,
+   simulated 3.8%). In 2025 (slot 6) strict is on it (2788.38 at 4.2%; the 5% plan scores 2787.62).
 8. **The displayed ADP trails real drafting a little.** Players whose ADP rose 6+ picks in the final
    week went a median 1.3 picks before their displayed ADP; those that fell 6+ went 3.3 after. Using
    the exact mean pick instead of the displayed ADP changes the target by 0.0 / -1.4 / -11.1 points on
    average and the best-slot week-17 score in no season. The owner's choice (what the room showed)
    costs little.
-9. **The eras compare well at week 17, less well for the season.** Treating every 2021-2025 player
+9. **Across eras, the short FFC lists matter little; the looser FFC pool is not measured.** Treating every 2021-2025 player
    with ADP over 160 as "not in the list", like FFC's 2008-2019 lists, adds 0.00 / +0.28 / +2.62
    points. The 2020 round-only estimate applied to 2021-2025 changes the target by -0.21 / -0.87 /
-   -12.60. [LATE-1]
+   -12.60. The gap that remains is the pool: FFC seasons may use anyone on a week-1 roster who is
+   not on FFC's list, at any pick. Their best week-17 teams start 1.9 such players on average (with
+   the few listed players over ADP 160: 24% of started points; every such player sits in rounds
+   10-18), while the 2021-2025 teams take 9% of started points from players with ADP over 160 and
+   can never use a player nobody drafted. The effect of that pool difference was not measured.
 10. **A smooth formula fits the real cutoffs**, so realistic rules can be estimated for seasons
     without pick data (2008-2020, 2026): pick spread sd = 0.467 x ADP^0.615 around ADP. On held-out
     2025 its p50 cutoffs miss by 0.47 picks on average and its p80 cutoffs by 1.34; 89-99% within 2
@@ -132,7 +143,8 @@ his shares at picks 1..p-1). A player nobody took in the window was available at
 - **No smoothing across picks or players.** Each S_j(p) is a raw share; the only pooling is over the
   days of the window. Pooling three days mixes in three days of ADP drift; the published final ADP
   and the window's average displayed ADP differ by a median 0.12-0.22 picks, small next to the
-  pick-to-pick spread (about 8 picks around ADP 100, 3.4). The formula in 3.4 is the smoothness check.
+  spread of where a player goes (sd about 8 picks at ADP 100, section 3.4). The formula in 3.4 is the
+  smoothness check.
 - **Same pool as the published final ADP**: players without a final ADP stay out; a pool player
   nobody took in the window is available everywhere.
 
@@ -164,8 +176,12 @@ picks, the target with the earliest p50 cutoff. The chance that every target is 
 by conditional sampling: the other drafters pick among non-targets and each simulated draft is
 weighted by the chance they took no target, which stays unbiased for chances like 1 in 10^12.
 
-The simple product of the 18 per-pick chances (independence, best pairing of players to picks)
-differs from the simulated chance by a median 0.03 in log10: the product is a good shortcut.
+The simple product of the 18 per-pick chances (independence, best pairing of players to picks) is a
+good shortcut for realistic teams: within a factor of 1.3 of the simulation for every final strict
+team, 2 for p50, 1.2 for p80 and 3.7 for fluid strict (median difference 0.00-0.09 in log10,
+simulation lower). For +1 round teams the two part widely (10th-90th percentile of the difference
+-5.5 to +1.7 orders of magnitude, final ADP), probably because many of their picks need the same
+drafters to pass on several players at once: there, both only say "far below 1 in 100".
 
 The simulator matches each player's availability, not drafters' behaviour (positional runs,
 stacking, roster needs), so correlations between players are not modelled (section 10).
@@ -182,8 +198,8 @@ minus ADP 0.03):
 | held-out 2025 | p50 | 175 | 0.47 | 99% | 100% |
 | held-out 2025 | p80 | 175 | 1.34 | 89% | 100% |
 
-(players with final ADP up to 180 who were drafted in 95%+ of the window's drafts). The empirical cutoffs are smooth in ADP, and the formula can stand in
-where there is no pick data.
+(players with final ADP up to 180 who were drafted in 95%+ of the window's drafts). The empirical
+cutoffs are smooth in ADP, and the formula can stand in where there is no pick data.
 
 ### 3.5 Results of p50 and p80 (final ADP, 2021-2025, all 360 cases)
 
@@ -229,7 +245,8 @@ draft left open counts as 0 (it could not be drafted in those drafts).
 | final p80 | week 17 / 15-17 / season | 61% / 54% / 51% | 1 in 2 / 2 / 3 | 1 in 3 / 3 / 5 | 0% | 0% | 0 |
 
 "A pick never there": even with the best pairing of players to the team's picks, one player was gone
-before his pick in every window draft.
+before his pick in every window draft. The +1 round figures are orders of magnitude only (section
+3.3).
 
 Examples (`reviews/data/luck_picks_final.csv`):
 
@@ -255,7 +272,7 @@ the simulator.
 
 | plan chance at least | best week 17 | simulated chance |
 |---|---|---|
-| no limit | 232.58 | 8 in 10^10 |
+| no limit to 1 in 10^8 | 232.58 | 8 in 10^10 |
 | 1 in 10^6 | 231.78 | 5 in 10^8 |
 | 1 in 10,000 to 1 in 100 | 230.28 | 1.2% |
 | 5% | 228.18 | 7.2% |
@@ -271,7 +288,28 @@ the simulator.
 | 1 in 1,000 to 1 in 100 | 220.92 | 1.9% |
 | 5% to 50% | 220.72 (the strict score) | 67.5% |
 
-[SEASON-FRONTIER-2]
+Full season, the same best slots (each solve 6-20 s, all proved optimal within a 20 s limit):
+
+| plan chance at least | 2024 slot 5: season | simulated | 2025 slot 6: season | simulated |
+|---|---|---|---|---|
+| no limit | 3083.34 | 1 in 10^69 | 3031.58 | 1 in 10^51 |
+| 1 in 1,000 | 2887.28 | 0.07% | 2808.78 | 0.12% |
+| 1 in 100 | 2875.38 | 0.54% | 2802.78 | 1.2% |
+| 5% | 2857.28 | 3.8% | 2787.62 | 5.1% |
+| 10% | 2845.38 | 7.5% | 2785.12 | 9.6% |
+| 25% | 2820.78 | 23% | 2766.72 | 22% |
+| 50% | 2779.68 | 57% | 2728.02 | 45% |
+| published strict | 2813.28 | 3.0% | 2788.38 | 4.2% |
+| p50 (same slot) | 2803.28 | 5.9% | 2795.28 | 0.8% |
+| p80 (same slot) | 2765.18 | 59% | 2707.62 | 56% |
+| published +1 round (same slot) | 2905.88 | 1 in 10^8 | 2887.98 | 1 in 10^13 |
+
+From 1 in 1,000 up, the independence product and the simulator agree within a factor of 2. Below
+that they part by up to 8 orders of magnitude (2024 season, plan 1 in 10,000, simulated 1 in 10^12):
+there, only "essentially never" is meaningful. In 2024 the strict and p50 teams are both inside the
+frontier (the 10% plan beats both on points and on chance); in 2025 strict is on it. The
+per-player cutoff rules ignore that a team only needs its *whole plan* to work: spending safety on
+one pick and risk on another is what the chance constraint buys.
 
 **Expected-value version (not built).** "Maximise the expected points of the team you would really
 end up with" is a multistage stochastic program, because a drafter adapts after every pick. A
@@ -319,7 +357,7 @@ Mean over 60 cases (final ADP, 2021-2025):
 | 18 | 234.33 | 666.89 | 2970.00 |
 | 24 | 235.56 | 672.89 | 3010.09 |
 
-Week 17 flattens after 12 (the best week-17 players are already reachable); the season keeps
+Week 17 gains 7.0 points up to slack 12 and only 2.1 more from 12 to 24; the season keeps
 climbing. Even slack 6 changes 2.4 players per week-17 team, and across all targets its least
 available pick has a median S of 0.17.
 
@@ -364,7 +402,9 @@ contributing starters in turn and re-solving:
 | 2024 | 8 | 0.04% | 30+ | 0.09% |
 | 2025 | 7 | 0.23% | 30+ | 0.03% |
 
-[SEASON-CONC-2]
+Season: 3 or more groups within 1% in every season (search stopped at 3), second best 0.02% (2021),
+0.15% (2022), 0.14% (2023), 0.16% (2024), 0.01% (2025) below. A longer run (stopped to keep the shared
+job under 20 minutes) had found 10 or more in 2021 and 2022.
 
 Value of a pick = points lost if that player could not be used (re-solve without him). Largest:
 
@@ -381,21 +421,25 @@ Value of a pick = points lost if that player could not be used (re-solve without
 | 2025 | weeks 15-17 | Chris Olave | 71.1 | 15.0 |
 | 2024 | weeks 15-17 | Jonathan Taylor | 15.2 | 13.7 |
 
-80% of the 130 starters cost under 8 points each; each week-17 optimum has at most one player
-worth 10+ points (2023 and 2024: none). [SEASON-VALUE]
+80% of the 130 starters in these 10 cases cost under 8 points each; each week-17 optimum has at most one player
+worth 10+ points (2023 and 2024: none). Not run for the full season (18 re-solves of the season
+target per case).
 
 ## 8. ADP pipeline checks
 
 - **2024 final day** (finding 3). Fix options in section 9 (F).
-- **Several displayed ADPs on one day.** On the final day nearly every player shows two or more
-  displayed ADPs (2021: 277 of 280 players; 2024: 106 of 139; 2025: 297 of 311; 2023, Sep 7: one value
-  each). Median spread 0.11-0.28 picks, 90th percentile 0.7-1.3, largest 4.6-36.8. Underdog's board
-  moves during the day (or slow drafts keep an older value). The pick-weighted median per day that
-  the build uses is robust to this. [BOARDS-2022]
+- **Several displayed ADPs on one day.** On the final day of 2021, 2024 and 2025 nearly every player
+  shows two or more displayed ADPs (277 of 280 players; 106 of 139; 297 of 311); 2022 (Sep 8) and
+  2023 (Sep 7) have one value per player. Where there are several: median spread 0.11-0.28 picks,
+  90th percentile 0.7-1.3, largest 4.6-36.8. Underdog's board moves during the day (or slow drafts
+  keep an older value). The pick-weighted median per day that the build uses is robust to this.
 - **Median, not mean.** `adp_sources.bbm_daily` takes the pick-weighted median of the displayed ADP
   per day. The README says "the ADP Underdog displayed"; "the median displayed ADP that day" would be
   exact.
-- **Lag.** [LAG]
+- **Lag.** Over the final window, players' mean pick minus displayed ADP rises with their ADP move
+  in the week before (Spearman, players with ADP up to 168): 2021 0.45, 2022 0.34, 2023 0.79, 2024
+  0.83, 2025 0.74. By group (medians): rose 6+ picks -1.31, rose 2-6 -1.12, flat +0.06, fell 2-6
+  +1.35, fell 6+ +3.32. Drafters were ahead of the board.
 - **Pool.** The final pool is "drafted at least once in the last 7 days"; a player on the board whom
   nobody drafted is out (README, Known limits). Not measurable from pick files.
 - **Leakage.** None found: availability uses only drafts made before the season, and the finals
@@ -411,10 +455,10 @@ Single worker, this PC.
 | B | **"Chance this team could be drafted"** for every 2021-2025 team | shows which teams are real | 1,080 teams: 10 min | done: `reviews/data/luck.csv`; no site column yet |
 | C | Call **+1 round** a ceiling ("if every pick fell a round") | stops the realistic reading | text | proposed (section 12) |
 | D | Show **tied best slots** for week 17 | removes the slot-1 artifact | site/report change | proposed |
-| E | **"One of N teams within 1%"** next to each best-slot team | honest about non-uniqueness | 0.2-58 s per case | measured for 30 cases [E-SEASON] |
+| E | **"One of N teams within 1%"** next to each best-slot team | honest about non-uniqueness | 0.2-58 s per case | measured for 45 cases (season capped at 3) |
 | F | **2024 final day**: Aug 31 (last draft start) or the final window | 18 players change by 3+ picks | 2024 rebuild + 72 final cases at about 1.3 s | owner decision |
 | G | **Formula-based p50/p80 for 2008-2020 and 2026** (an estimate) | the same realistic rule for every season | 936 cases, about 20 min; code not written | proposed |
-| H | **Best team with at least X% chance** (chance constraint) | the realistic optimum as one number | 0.5-5 s per week-17 solve [H-SEASON] | prototype `bbteams/chance.py` |
+| H | **Best team with at least X% chance** (chance constraint), e.g. X = 10% | the realistic optimum as one number; for the 2024 season it beats strict on points (+32) and chance (7.5% vs 3%) | 0.5-5 s per week-17 solve, 6-20 s per season solve: for 2021-2025 final, about 1-5 min (week 17) and 6-20 min (season) per X; weeks 15-17 not timed | prototype `bbteams/chance.py`, tested against brute force |
 | I | p50/p80 for fluid ADP | realistic fluid teams | needs a window and cutoffs for each of ~130 days | not run |
 
 ## 10. Limits of this review (not verified)
@@ -438,6 +482,7 @@ Single worker, this PC.
 4. 2024 final ADP: keep Sep 3, or use Aug 31 (last draft start) or the final window?
 5. Week 17: show all tied best slots instead of one?
 6. Estimate p50/p80 for 2008-2020 and 2026 from the formula (labelled as an estimate)?
+7. Add a "best team with at least a 10% chance" (chance constraint) for 2021-2025, and which X?
 
 ## 12. Proposed README text
 
@@ -448,9 +493,10 @@ New section after "ADP by season":
 > For 2021-2025, Underdog's pick-by-pick files show where every player went in every BBM draft.
 > From the drafts at the close of drafting (840-3,997 a season), each team gets the chance it could
 > really have been drafted from its slot. Median over all slots and seasons: strict 1 in 4 (week 17),
-> 1 in 4 (weeks 15-17), 1 in 11 (season); +1 round about 1 in 10 million or less. One round past his
-> ADP, a player was still there in almost no drafts in rounds 1-4. So the strict teams are realistic
-> and the +1 round teams are a ceiling.
+> 1 in 4 (weeks 15-17), 1 in 11 (season), and no strict team below 1 in 75; +1 round far below
+> 1 in 10,000, with 97-100% of its teams below 1 in 100. One round past his ADP, a player was still
+> there in almost no drafts in rounds 1-4. So the strict teams are realistic and the +1 round teams
+> are a ceiling.
 >
 > Two more rules come from the same drafts: a player can be taken at a pick if at least half (p50)
 > or four in five (p80) of the drafts still had him there. p50 is almost the same as strict ADP
@@ -475,9 +521,11 @@ the 2024 day.
   rebuild: `py scripts/run_alpha.py --seasons 2021 2022 2023 2024 2025 --rules slack6`).
 - `scripts/method_review.py`: every table here (`py scripts/method_review.py <part> ...`; parts:
   drafts calib boards simcal luck finals slots players compare parametric concentration frontier late
-  tables; `concentration:season:10` and `frontier:season:60` pass arguments).
+  tables; arguments follow colons, e.g. the runs used here: `concentration:season:3:0` (at most 3
+  groups, no per-player re-solves) and `frontier:season:20` (20 s limit per solve)). Every heavy run
+  went through the shared lock (`heavy.py`), one at a time.
 - `tests/test_availability.py`: per-pick normalisation, undrafted players, cutoff vs brute-force
-  legality, simulator vs exact enumeration, best pairing.
+  legality, simulator vs exact enumeration, best pairing, chance-constrained model vs brute force.
 - `reviews/data/`: every CSV behind the tables; `tables.md` has them all.
 
 No change to `bbteams/model.py`, `bbteams/lineup.py`, `bbteams/build.py`, `scripts/site.py`, `docs/`,

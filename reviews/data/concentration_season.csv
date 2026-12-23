@@ -1,0 +1,6 @@
+season,objective,slot,optimum,groups_within_1pct,capped,second_best,gap_to_second_pct,contributors,seconds
+2021,season,8,2986.8,3,True,2986.08,0.024,18,3.0
+2022,season,3,2829.84,3,True,2825.72,0.146,18,8.0
+2023,season,2,2882.64,3,True,2878.58,0.141,18,8.1
+2024,season,5,2813.28,3,True,2808.88,0.156,18,7.6
+2025,season,6,2788.38,3,True,2788.18,0.007,18,19.2
