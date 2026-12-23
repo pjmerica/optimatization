@@ -3,227 +3,304 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Best possible Best Ball teams</title>
+<title>Best Best Ball Teams Ever</title>
+<meta name="description" content="The best 18-man Best Ball Mania team anyone could have drafted in every NFL season since 2008, with hindsight, under ADP.">
+<meta name="color-scheme" content="light dark">
+<script>
+  // theme before first paint: a "light" / "dark" stamp, or none = follow the system
+  try { var t = localStorage.getItem("bb-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
 <style>
+  /* Colours: the dataviz reference palette (light + dark steps). Positions: three validated hues + gray for QB,
+     always next to their text label. Heatmap: one blue ramp, darkest = best in light mode, lightest = best in dark. */
   :root {
-    --bg: #f7f7f5; --card: #fff; --ink: #1d1f23; --muted: #6b7079; --line: #e3e4e8;
-    --accent: #2457c5; --accent-soft: #e8eefb; --on: #dff3e4; --on-ink: #135c2a; --tgt: #fff6dc;
-    --qb: #b3262f; --rb: #1f7a3d; --wr: #2457c5; --te: #b8650f;
+    color-scheme: light;
+    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666; --grid: #e7e7e7; --axis: #c2c2c2;
+    --border: rgba(11, 11, 11, .10); --hover: rgba(11, 11, 11, .045);
+    --accent: #2370cd; --accent-ink: #1757ac; --accent-wash: #e6f0fc; --on-accent: #ffffff;
+    --s1: #257de0; --s2: #f47230; --muted-bar: #c9c9c9;
+    --started: #cce3fd; --started-ink: #0e3d7e; --tgt-col: #f1f1f1;
+    --pos-qb: #666666; --pos-rb: #00b894; --pos-wr: #257de0; --pos-te: #f47230;
+    --div-neg: #257de0; --div-pos: #ec4647;
+    --h0: #0e3d7e; --h1: #1b64be; --h2: #338ced; --h3: #84b9f3; --h4: #cce3fd;
+    --h0-ink: #ffffff; --h1-ink: #ffffff; --h2-ink: #ffffff; --h3-ink: #191919; --h4-ink: #191919;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --grid: #303030; --axis: #474747;
+      --border: rgba(255, 255, 255, .10); --hover: rgba(255, 255, 255, .06);
+      --accent: #338ced; --accent-ink: #84b9f3; --accent-wash: #16263b; --on-accent: #0b0b0b;
+      --s1: #338ced; --s2: #e76624; --muted-bar: #4a4a4a;
+      --started: #0e3d7e; --started-ink: #e6f0fc; --tgt-col: #222222;
+      --pos-qb: #9c9c9c; --pos-rb: #00a888; --pos-wr: #338ced; --pos-te: #e76624;
+      --div-neg: #338ced; --div-pos: #eb6263;
+      --h0: #cce3fd; --h1: #84b9f3; --h2: #338ced; --h3: #1b64be; --h4: #0e3d7e;
+      --h0-ink: #0b0b0b; --h1-ink: #0b0b0b; --h2-ink: #ffffff; --h3-ink: #ffffff; --h4-ink: #ffffff;
+      --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --grid: #303030; --axis: #474747;
+    --border: rgba(255, 255, 255, .10); --hover: rgba(255, 255, 255, .06);
+    --accent: #338ced; --accent-ink: #84b9f3; --accent-wash: #16263b; --on-accent: #0b0b0b;
+    --s1: #338ced; --s2: #e76624; --muted-bar: #4a4a4a;
+    --started: #0e3d7e; --started-ink: #e6f0fc; --tgt-col: #222222;
+    --pos-qb: #9c9c9c; --pos-rb: #00a888; --pos-wr: #338ced; --pos-te: #e76624;
+    --div-neg: #338ced; --div-pos: #eb6263;
+    --h0: #cce3fd; --h1: #84b9f3; --h2: #338ced; --h3: #1b64be; --h4: #0e3d7e;
+    --h0-ink: #0b0b0b; --h1-ink: #0b0b0b; --h2-ink: #ffffff; --h3-ink: #ffffff; --h4-ink: #ffffff;
+    --shadow: none;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink);
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--page); color: var(--ink);
          font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  header { padding: 22px 28px 8px; max-width: 1400px; margin: 0 auto; }
-  h1 { font-size: 22px; margin: 0 0 4px; }
-  .sub { color: var(--muted); max-width: 900px; }
-  .sub a { color: var(--accent); }
-  .bar { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
-  .controls { max-width: 1400px; margin: 0 auto; padding: 10px 28px; display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; }
-  .group { display: flex; align-items: center; gap: 8px; }
-  .group > span { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
-  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--card); }
-  .seg button { border: 0; background: none; padding: 6px 11px; font: inherit; cursor: pointer; color: var(--ink); }
-  .seg button + button { border-left: 1px solid var(--line); }
-  .seg button.sel { background: var(--accent); color: #fff; }
-  .seg button:disabled { color: #b5b8bf; cursor: not-allowed; }
-  select { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
-  main { max-width: 1400px; margin: 0 auto; padding: 16px 28px 40px; display: grid; gap: 18px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
-  .card h2 { font-size: 17px; margin: 0 0 4px; }
-  .meta { color: var(--muted); margin-bottom: 10px; }
-  .stages { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
-  .stage { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
-  .stage b { font-size: 18px; display: block; font-variant-numeric: tabular-nums; }
-  .stage small { color: var(--muted); }
-  .stage.main { background: var(--accent-soft); border-color: #c7d5f5; }
-  .slots { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px; }
-  .slots button { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 5px 8px; cursor: pointer;
-                  font: inherit; min-width: 74px; text-align: left; }
-  .slots button small { display: block; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .slots button.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-  .slots button.best small { color: var(--on-ink); font-weight: 600; }
-  .scroll { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
-  th, td { padding: 5px 7px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
-  th { font-size: 12px; color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--card); }
-  td.l, th.l { text-align: left; }
-  th.tgt { background: var(--tgt); color: var(--ink); }
-  td.wk { font-size: 12.5px; color: #9aa0aa; min-width: 40px; }
-  td.wk.on { background: var(--on); color: var(--on-ink); font-weight: 600; }
-  td.wk.tgt { box-shadow: inset 0 0 0 1px #f0d68a; }
-  tfoot td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 0; }
-  .pos { display: inline-block; min-width: 28px; text-align: center; border-radius: 5px; color: #fff; font-size: 11.5px; font-weight: 700; padding: 1px 4px; }
-  .QB { background: var(--qb); } .RB { background: var(--rb); } .WR { background: var(--wr); } .TE { background: var(--te); }
-  .muted { color: var(--muted); }
-  .over tr.sel td { background: var(--accent-soft); }
-  .over tbody tr { cursor: pointer; }
-  .over tbody tr:hover td { background: #f1f3f7; }
-  .over td.cur, .over th.cur { box-shadow: inset 2px 0 0 var(--accent); }
-  .note { color: var(--muted); font-size: 13px; }
-  .note p { margin: 6px 0; }
-  .empty { color: var(--muted); padding: 20px 0; }
-  @media (max-width: 700px) { header, .controls, main { padding-left: 12px; padding-right: 12px; } }
+  a { color: var(--accent-ink); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+  .skip { position: absolute; left: -9999px; top: 0; }
+  .skip:focus { left: 8px; top: 8px; z-index: 50; background: var(--surface); padding: 6px 10px; border-radius: 6px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  header.top { padding: 20px 0 0; }
+  .titlebar { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -.01em; }
+  .lede { color: var(--ink2); max-width: 920px; margin: 0; }
+  .theme { border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 8px;
+           font: inherit; font-size: 13px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+  nav.tabs { display: flex; gap: 2px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; }
+  nav.tabs a { padding: 8px 14px; text-decoration: none; color: var(--ink2); border-bottom: 2px solid transparent;
+               white-space: nowrap; font-weight: 500; }
+  nav.tabs a:hover { color: var(--ink); }
+  nav.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+  .tabline { border-bottom: 1px solid var(--border); }
+
+  .bar { position: sticky; top: 0; z-index: 10; background: var(--page); border-bottom: 1px solid var(--border); }
+  .bar:empty { display: none; }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; padding: 10px 0; }
+  .fgroup { display: flex; align-items: center; gap: 8px; }
+  .flabel { color: var(--ink2); font-size: 12.5px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; max-width: 100%; background: var(--surface); scrollbar-width: thin; }
+  .fgroup { min-width: 0; max-width: 100%; }
+  .seg button { border: 0; background: none; padding: 6px 11px; font: inherit; cursor: pointer; color: var(--ink); white-space: nowrap; }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button:hover:not(:disabled) { background: var(--hover); }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  .seg button:disabled { color: var(--ink2); opacity: .55; cursor: not-allowed; }
+  select, input[type="search"] { font: inherit; color: var(--ink); padding: 5px 8px; border: 1px solid var(--border);
+           border-radius: 8px; background: var(--surface); }
+  input[type="search"] { width: min(420px, 100%); padding: 8px 10px; }
+
+  main { padding: 16px 0 24px; display: grid; gap: 16px; }
+  main:focus { outline: none; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); min-width: 0; }
+  .card h2, .card h3 { margin: 0; }
+  h2 { font-size: 18px; letter-spacing: -.01em; }
+  h3 { font-size: 15px; }
+  .hrow { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; justify-content: space-between; margin-bottom: 4px; }
+  .meta { color: var(--ink2); margin: 2px 0 10px; }
+  .notice { border-left: 3px solid var(--accent); background: var(--accent-wash); padding: 8px 12px; border-radius: 0 8px 8px 0; margin: 0 0 12px; }
+  .muted { color: var(--ink2); }
+  .small { font-size: 12.5px; }
+  .empty { color: var(--ink2); padding: 18px 0; }
+  .term { border-bottom: 1px dotted var(--ink2); cursor: help; }
+
+  .kpis { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 14px; }
+  .kpi { border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; min-width: 130px; }
+  .kpi .lab { display: block; color: var(--ink2); font-size: 12.5px; }
+  .kpi .val { display: block; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+  .kpi.hero { background: var(--accent-wash); border-color: transparent; }
+  .kpi.hero .val { font-size: 34px; line-height: 1.15; }
+  .kpi .note { display: block; color: var(--ink2); font-size: 12.5px; }
+
+  .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+  .slots button { border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 8px;
+                  padding: 5px 8px; cursor: pointer; font: inherit; text-align: left; }
+  .slots button:hover { background: var(--hover); }
+  .slots button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .slots .sl { display: block; font-size: 12px; color: var(--ink2); }
+  .slots .sv { display: block; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .slots .sg { display: block; font-size: 12px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+  .slots .best .sg { color: var(--ink); font-weight: 600; }
+
+  .chart { width: 100%; overflow: hidden; }
+  .chart svg { display: block; }
+  svg text { fill: var(--ink2); font-size: 11px; font-family: inherit; }
+  svg .vlab { fill: var(--ink); font-size: 11px; font-weight: 600; }
+  svg .gridl { stroke: var(--grid); stroke-width: 1; }
+  svg .base { stroke: var(--axis); stroke-width: 1; }
+  svg .col { fill: var(--muted-bar); }
+  svg .col.hi { fill: var(--s1); }
+  svg a:hover .col, svg a:focus .col { opacity: .78; }
+  svg .selmark { fill: var(--ink); }
+  svg .lineA { stroke: var(--s1); stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  svg .lineB { stroke: var(--s2); stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  svg .dotA { fill: var(--s1); stroke: var(--surface); stroke-width: 2; }
+  svg .dotB { fill: var(--s2); stroke: var(--surface); stroke-width: 2; }
+  svg .hit { fill: transparent; }
+  svg .xh { stroke: var(--ink2); stroke-width: 1; opacity: 0; }
+  svg g.wk:hover .xh, svg g.wk:focus .xh { opacity: 1; }
+  svg g.wk:focus { outline: none; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink2); font-size: 12.5px; margin: 6px 0 0; align-items: center; }
+  .key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+  .key.line { height: 2px; width: 14px; border-radius: 1px; vertical-align: 3px; }
+
+  .lineup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 24px; margin-top: 10px; }
+  .lineup table td, .lineup table th { padding: 3px 6px; }
+  .lineup h4 { margin: 0 0 2px; font-size: 13px; color: var(--ink2); font-weight: 600; }
+
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { padding: 5px 7px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
+  thead th { font-size: 12px; color: var(--ink2); font-weight: 600; vertical-align: bottom; background: var(--surface); }
+  th.l, td.l { text-align: left; }
+  tbody tr:hover > * { background-image: linear-gradient(var(--hover), var(--hover)); }
+  thead th button.sort { all: unset; cursor: pointer; }
+  thead th button.sort:focus-visible { outline: 2px solid var(--accent); }
+  thead th[aria-sort] { color: var(--ink); }
+  thead th[aria-sort="ascending"] button.sort::after { content: " \2191"; }
+  thead th[aria-sort="descending"] button.sort::after { content: " \2193"; }
+  tfoot td, tfoot th { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 0; }
+  .sticky { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+  thead .sticky { z-index: 2; }
+  .roster th.pl { text-align: left; font-weight: 500; min-width: 180px; }
+  .pk { display: inline-block; min-width: 38px; color: var(--ink2); font-size: 12.5px; }
+  td.wk { font-size: 12.5px; color: var(--ink2); min-width: 40px; }
+  td.wk.tg, th.wk.tg { background: var(--tgt-col); }
+  td.wk.on { background: var(--started); color: var(--started-ink); font-weight: 650; }
+  th.wk.tg { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+  .pos { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--ink); }
+  .pos::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--pc, var(--pos-qb)); flex: none; }
+  .pos.QB, .cell.QB { --pc: var(--pos-qb); } .pos.RB, .cell.RB { --pc: var(--pos-rb); }
+  .pos.WR, .cell.WR { --pc: var(--pos-wr); } .pos.TE, .cell.TE { --pc: var(--pos-te); }
+  .vs { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
+  .vs svg { display: block; }
+  .vs .n { min-width: 44px; text-align: right; }
+  .div-neg { fill: var(--div-neg); } .div-pos { fill: var(--div-pos); } .div-mid { stroke: var(--axis); }
+
+  .board td, .board th { padding: 0; border-bottom: 1px solid var(--grid); }
+  .board thead th { padding: 4px 4px 6px; text-align: left; }
+  .board thead th a { color: inherit; text-decoration: none; display: block; }
+  .board thead th a:hover .bs { text-decoration: underline; }
+  .board .bs { display: block; color: var(--ink); font-weight: 600; }
+  .board .bv { display: block; font-weight: 400; }
+  .board tbody th { color: var(--ink2); font-weight: 500; font-size: 12px; padding: 0 8px 0 0; text-align: left; }
+  .board td { text-align: left; min-width: 96px; max-width: 124px; }
+  .board .cell { display: flex; align-items: baseline; gap: 4px; padding: 3px 5px 3px 6px; border-left: 3px solid var(--pc, var(--grid));
+                 font-size: 12px; overflow: hidden; margin: 1px 2px; border-radius: 2px; cursor: default; }
+  .board .cell .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .board .cell .pt { color: var(--ink2); font-size: 11px; }
+  .board .cell.on .nm { font-weight: 650; }
+  .board td.cur { background: var(--accent-wash); }
+  .board th.cur { box-shadow: inset 0 -2px 0 var(--accent); }
+  .board .cell.hl { background: var(--started); color: var(--started-ink); }
+  .board .cell.hl .pt { color: var(--started-ink); }
+
+  .heat td.h { padding: 0; min-width: 64px; border-bottom: 2px solid var(--surface); border-right: 2px solid var(--surface); }
+  .heat td.h a, .heat td.h span.na { display: block; padding: 6px; text-decoration: none; color: inherit; }
+  .heat td.h a:hover, .heat td.h a:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  .heat .b0 { background: var(--h0); color: var(--h0-ink); } .heat .b1 { background: var(--h1); color: var(--h1-ink); }
+  .heat .b2 { background: var(--h2); color: var(--h2-ink); } .heat .b3 { background: var(--h3); color: var(--h3-ink); }
+  .heat .b4 { background: var(--h4); color: var(--h4-ink); }
+  .heat .star { font-weight: 700; }
+  .heat tfoot td, .heat tfoot th { font-weight: 600; border-top: 1px solid var(--axis); font-size: 12.5px; }
+  .heat td.na { color: var(--ink2); text-align: left; }
+  .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+  .settings td.cur, .settings th.cur { background: var(--accent-wash); }
+  .settings a { text-decoration: none; color: var(--ink); }
+  .settings a:hover { text-decoration: underline; }
+  .gain { color: var(--ink2); font-size: 12px; margin-left: 4px; }
+
+  .pickers { display: grid; gap: 8px; margin: 6px 0 12px; }
+  .picker { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+  .picker .who { font-weight: 700; display: inline-flex; align-items: center; gap: 6px; min-width: 64px; }
+  .picker label { display: inline-flex; gap: 4px; align-items: center; color: var(--ink2); font-size: 12.5px; }
+  .tag { font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--ink2); }
+  .btn { border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 5px 10px; font: inherit; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn:hover { background: var(--hover); }
+
+  .meters { display: grid; gap: 2px; }
+  .meter { display: grid; grid-template-columns: minmax(170px, 280px) minmax(80px, 1fr) 170px; gap: 12px; align-items: center; padding: 3px 0; }
+  .meter .track { height: 8px; border-radius: 999px; background: var(--accent-wash); overflow: hidden; }
+  .meter .fill { height: 100%; border-radius: 999px; background: var(--s1); }
+  .meter .fig { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink2); font-size: 12.5px; }
+  .meter a { text-decoration: none; color: var(--ink); }
+  .meter a:hover { text-decoration: underline; }
+  .results { display: grid; gap: 14px; margin-top: 12px; }
+  .plist { display: flex; flex-wrap: wrap; gap: 6px; }
+  .plist a { border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; text-decoration: none; color: var(--ink); }
+  .plist a:hover { background: var(--hover); }
+  .pgrid td a { text-decoration: none; }
+  .pgrid td a:hover { text-decoration: underline; }
+
+  .prose { max-width: 920px; }
+  .prose p { margin: 6px 0 10px; }
+  .prose h3 { margin-top: 18px; }
+  dl.gloss { display: grid; grid-template-columns: minmax(130px, 220px) 1fr; gap: 6px 18px; margin: 8px 0; }
+  dl.gloss dt { font-weight: 600; }
+  dl.gloss dd { margin: 0; }
+  .prose table { width: auto; }
+  .prose td, .prose th { white-space: normal; text-align: left; }
+
+  #tip { position: fixed; z-index: 100; max-width: 320px; background: var(--ink); color: var(--surface); padding: 7px 10px;
+         border-radius: 8px; font-size: 12.5px; line-height: 1.4; pointer-events: none; white-space: pre-line; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  #tip[hidden] { display: none; }
+  footer { color: var(--ink2); font-size: 12.5px; padding: 4px 0 32px; }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 0 12px; }
+    header.top { padding-top: 14px; }
+    h1 { font-size: 19px; }
+    .lede { font-size: 13px; }
+    .theme { font-size: 12px; padding: 4px 8px; }
+    .bar { position: static; }
+    .filters { gap: 8px 12px; }
+    .seg button { padding: 6px 9px; }
+    .card { padding: 12px; border-radius: 10px; }
+    .kpi { min-width: 0; flex: 1 1 40%; }
+    .kpi.hero { flex-basis: 100%; }
+    .lineup { grid-template-columns: 1fr; }
+    .roster th.pl { min-width: 0; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+    .meter { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; }
+    .meter .track { grid-column: 1 / -1; grid-row: 2; }
+    dl.gloss { grid-template-columns: 1fr; gap: 2px 0; }
+    dl.gloss dd { margin-bottom: 8px; }
+  }
+  @media (forced-colors: active) {
+    td.wk.on { forced-color-adjust: none; outline: 1px solid CanvasText; }
+  }
+  @media print {
+    .bar, nav.tabs, .theme, .slots, footer { display: none; }
+    .card { break-inside: avoid; border-color: #ccc; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>Best possible Best Ball teams</h1>
-  <div class="sub">The best 18-man roster anyone could have drafted from each slot of a 12-team, 18-round snake draft,
-    taking every player at a pick his ADP allowed, scored with hindsight using Underdog's half-PPR scoring and
-    best-ball lineup (QB, 2 RB, 3 WR, TE, FLEX). Every team is the proven optimum (exact integer program), re-checked by a
-    separate lineup scorer. <a href="https://github.com/pjmerica/optimatization">Code and method</a>.</div>
-</header>
-<div class="bar"><div class="controls">
-  <div class="group"><span>Target</span><div class="seg" id="obj"></div></div>
-  <div class="group"><span>ADP</span><div class="seg" id="mode"></div></div>
-  <div class="group"><span>Rule</span><div class="seg" id="rule"></div></div>
-  <div class="group"><span>Season</span><select id="season"></select></div>
-</div></div>
-<main>
-  <section class="card" id="team"></section>
-  <section class="card">
-    <h2>Every season</h2>
-    <div class="meta" id="overMeta"></div>
-    <div class="scroll"><table class="over" id="over"></table></div>
-  </section>
-  <section class="card note">
-    <h2>How to read this</h2>
-    <p><b>Target.</b> Week 17 is the Best Ball Mania final (BBM I's final was week 16; week 17 is used for every season). Ties in
-      week 17 are broken by weeks 15-16, then weeks 1-14; ties in weeks 15-17 by weeks 1-14. "Full season" stops at week 17.</p>
-    <p><b>ADP.</b> Final = the last ADP before the season. Fluid = the best single draft day of the tournament, using that day's ADP
-      (Underdog seasons only; earlier seasons have one final ADP). 2026 has no pick-by-pick release yet: its ADP is Underdog's own,
-      saved day by day, and its teams appear once week 17 has been played.</p>
-    <p><b>Rule.</b> Strict = every player is taken at or before his ADP. Can fall 1 round = a player can also be taken up to 12 picks after
-      his ADP. Taking a player earlier than his ADP is always allowed.</p>
-    <p><b>Table.</b> Green = in that week's best lineup. Yellow column headers = the target weeks. "Not in ADP list" = a player on a
-      week-1 roster that the ADP source never listed (FFC seasons), so he was free at any pick.</p>
-    <p id="built"></p>
-  </section>
-</main>
+<a class="skip" href="#view">Skip to content</a>
+<header class="top tabline"><div class="wrap">
+  <div class="titlebar">
+    <div>
+      <h1>Best Best Ball Teams Ever</h1>
+      <p class="lede">The best 18-man team anyone could have drafted from each slot of a 12-team, 18-round Best Ball Mania
+        draft, with hindsight: every pick had to be a player his ADP still allowed, scored with Underdog's half-PPR
+        scoring and best-ball lineups. Each team is the proven optimum of an exact integer program.</p>
+    </div>
+    <button class="theme" id="theme" type="button">Theme: auto</button>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Views"></nav>
+</div></header>
+<div class="bar" id="bar"></div>
+<div class="wrap"><main id="view" tabindex="-1"></main>
+  <footer id="foot"></footer>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+<div id="gloss" hidden></div>
+<noscript><div class="wrap"><p>This page needs JavaScript to show the teams. The same results are in
+  <a href="https://github.com/pjmerica/optimatization/blob/main/results/REPORT.md">results/REPORT.md</a>.</p></div></noscript>
 <script src="teams_data.js"></script>
-<script>
-const B = window.BB || {seasons: {}, cases: 0, built: ""};
-const WEEKS = Array.from({length: 17}, (_, i) => i + 1);
-const OBJ = {
-  week17: {label: "Week 17", weeks: [17], stages: ["Week 17", "Weeks 15-16 (tiebreak)", "Weeks 1-14 (tiebreak)"]},
-  weeks15_17: {label: "Weeks 15-17", weeks: [15, 16, 17], stages: ["Weeks 15-17", "Weeks 1-14 (tiebreak)"]},
-  season: {label: "Full season", weeks: WEEKS, stages: ["Weeks 1-17"]},
-};
-const MODES = {final: "Final", fluid: "Fluid"};
-const RULES = {strict: "Strict", fall1: "Can fall 1 round"};
-const SETTINGS = [["final", "strict"], ["fluid", "strict"], ["final", "fall1"], ["fluid", "fall1"]];
-const seasons = Object.keys(B.seasons).sort();
-const st = {obj: "week17", mode: "final", rule: "strict", season: seasons[seasons.length - 1], slot: null};
-
-const escH = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
-const f1 = x => (Math.round(x * 10) / 10).toFixed(1);
-const f2 = x => x.toFixed(2);
-const cmp = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) { const d = (a[i] || 0) - (b[i] || 0); if (Math.abs(d) > 0.004) return d; } return 0; };
-const fluidOk = s => B.seasons[s] && B.seasons[s].source !== "ffc";
-
-function cases(season, mode, rule, obj) {
-  const S = B.seasons[season];
-  return (S && S.cases[`${mode}_${rule}|${obj}`]) || {};
-}
-function bestSlot(cs) {
-  let best = null;
-  for (const [slot, c] of Object.entries(cs)) if (!best || cmp(c.v, cs[best].v) > 0) best = slot;
-  return best;
-}
-function pickLabel(p) { return `${Math.floor((p - 1) / 12) + 1}.${String((p - 1) % 12 + 1).padStart(2, "0")}`; }
-
-function seg(id, opts, key) {
-  const el = document.getElementById(id);
-  el.innerHTML = Object.entries(opts).map(([k, v]) =>
-    `<button data-k="${k}" class="${st[key] === k ? "sel" : ""}" ${id === "mode" && k === "fluid" && !fluidOk(st.season) ? "disabled title='One final ADP only for this season'" : ""}>${escH(typeof v === "string" ? v : v.label)}</button>`).join("");
-  el.onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return; st[key] = b.dataset.k; st.slot = null; render(); };
-}
-
-function renderTeam() {
-  const el = document.getElementById("team");
-  const S = B.seasons[st.season];
-  if (!S) { el.innerHTML = `<div class="empty">No results yet.</div>`; return; }
-  const cs = cases(st.season, st.mode, st.rule, st.obj);
-  const best = bestSlot(cs);
-  const slot = st.slot && cs[st.slot] ? st.slot : best;
-  const O = OBJ[st.obj];
-  const head = `<h2>${st.season}: best ${escH(O.label.toLowerCase())} team · ${MODES[st.mode]} ADP, ${RULES[st.rule].toLowerCase()}</h2>`;
-  if (!slot) {
-    const why = st.mode === "fluid" && !fluidOk(st.season) ? "This season has one final ADP only." : "Not run yet.";
-    el.innerHTML = head + `<div class="empty">${why}</div>`; return;
-  }
-  const c = cs[slot];
-  const tgt = new Set(O.weeks);
-  const slotBtns = Array.from({length: 12}, (_, i) => String(i + 1)).map(s => {
-    const x = cs[s];
-    return `<button data-s="${s}" class="${s === slot ? "sel" : ""} ${s === best ? "best" : ""}">Slot ${s}<small>${x ? f2(x.v[0]) : "not run"}</small></button>`;
-  }).join("");
-  const from = S.days && S.days[c.day] ? ` (ADP from ${S.days[c.day]})` : "";
-  const day = st.mode === "fluid" ? `Drafted on ${c.day}, using that day's ADP${from}.` :
-    (S.source === "ffc" ? "Final ADP." : `Final ADP (${c.day}).`);
-  const stages = O.stages.map((lab, i) => `<div class="stage ${i === 0 ? "main" : ""}"><b>${f2(c.v[i])}</b><small>${escH(lab)}</small></div>`).join("")
-    + (st.obj !== "season" ? `<div class="stage"><b>${f2(c.tot)}</b><small>Weeks 1-17</small></div>` : "");
-  const weekly = WEEKS.map(w => 0);
-  const rows = c.r.map(([pid, pick, adp, started]) => {
-    const [name, pos, pts] = S.players[pid];
-    const on = new Set(started);
-    started.forEach(w => weekly[w - 1] += pts[w - 1]);
-    const tot = pts.reduce((a, b) => a + b, 0);
-    const cells = WEEKS.map(w => `<td class="wk ${on.has(w) ? "on" : ""} ${tgt.has(w) && O.weeks.length < 17 ? "tgt" : ""}">${f1(pts[w - 1])}</td>`).join("");
-    return `<tr><td class="l">${pickLabel(pick)} <span class="muted">(${pick})</span></td><td class="l">${escH(name)}</td>
-      <td class="l"><span class="pos ${escH(pos)}">${escH(pos)}</span></td>
-      <td>${adp == null ? '<span class="muted">not in ADP list</span>' : f1(adp)}</td>${cells}<td>${f1(tot)}</td><td>${started.length}</td></tr>`;
-  }).join("");
-  const wkHead = WEEKS.map(w => `<th class="${tgt.has(w) && O.weeks.length < 17 ? "tgt" : ""}">W${w}</th>`).join("");
-  const foot = `<tr><td class="l" colspan="4">Best-ball lineup</td>${weekly.map(x => `<td>${f1(x)}</td>`).join("")}<td>${f1(weekly.reduce((a, b) => a + b, 0))}</td><td></td></tr>`;
-  const open = c.open ? `<p class="note">${c.open} pick(s) left open: any available player, they add nothing in weeks 1-17.</p>` : "";
-  const notOpt = c.ok ? "" : `<p class="note">The solver hit its time limit on a stage: this is the best team found, not a proven optimum.</p>`;
-  el.innerHTML = head + `<div class="meta">${escH(S.note)}. ${escH(day)} Best slot: ${best}${slot !== best ? ` (showing slot ${slot})` : ""}.</div>
-    <div class="stages">${stages}</div><div class="slots" id="slotBtns">${slotBtns}</div>
-    <div class="scroll"><table><thead><tr><th class="l">Pick</th><th class="l">Player</th><th class="l">Pos</th><th>ADP</th>${wkHead}<th>Wk 1-17</th><th>Wks started</th></tr></thead>
-    <tbody>${rows}</tbody><tfoot>${foot}</tfoot></table></div>${open}${notOpt}`;
-  document.getElementById("slotBtns").onclick = e => { const b = e.target.closest("button"); if (!b || !cs[b.dataset.s]) return; st.slot = b.dataset.s; render(); };
-}
-
-function renderOver() {
-  const O = OBJ[st.obj];
-  document.getElementById("overMeta").textContent = `Best ${O.label.toLowerCase()} score over the 12 slots, under each setting (best slot in brackets). Click a season to open it.`;
-  const head = `<thead><tr><th class="l">Season</th><th class="l">ADP source</th>${SETTINGS.map(([m, r]) =>
-    `<th class="${m === st.mode && r === st.rule ? "cur" : ""}">${MODES[m]} ADP · ${RULES[r].toLowerCase()}</th>`).join("")}</tr></thead>`;
-  const body = seasons.slice().reverse().map(s => {
-    const S = B.seasons[s];
-    const cells = SETTINGS.map(([m, r]) => {
-      const cs = cases(s, m, r, st.obj); const b = bestSlot(cs); const n = Object.keys(cs).length;
-      const txt = b ? `${f2(cs[b].v[0])} <span class="muted">(${b}${n < 12 ? `; ${n}/12 run` : ""})</span>` :
-        (m === "fluid" && S.source === "ffc" ? '<span class="muted">one ADP only</span>' : '<span class="muted">not run yet</span>');
-      return `<td class="${m === st.mode && r === st.rule ? "cur" : ""}">${txt}</td>`;
-    }).join("");
-    return `<tr data-s="${s}" class="${s === st.season ? "sel" : ""}"><td class="l"><b>${s}</b></td><td class="l muted">${escH(S.source === "ffc" ? "FFC" : S.source === "bbm1" ? "Underdog BBM I" : "Underdog BBM")}</td>${cells}</tr>`;
-  }).join("");
-  const t = document.getElementById("over");
-  t.innerHTML = head + `<tbody>${body}</tbody>`;
-  t.onclick = e => { const tr = e.target.closest("tr[data-s]"); if (!tr) return; st.season = tr.dataset.s; st.slot = null; if (!fluidOk(st.season)) st.mode = "final"; render(); window.scrollTo({top: 0, behavior: "smooth"}); };
-}
-
-function render() {
-  if (st.mode === "fluid" && !fluidOk(st.season)) st.mode = "final";
-  seg("obj", OBJ, "obj"); seg("mode", MODES, "mode"); seg("rule", RULES, "rule");
-  const sel = document.getElementById("season");
-  sel.innerHTML = seasons.slice().reverse().map(s => `<option ${s === st.season ? "selected" : ""}>${s}</option>`).join("");
-  sel.onchange = () => { st.season = sel.value; st.slot = null; render(); };
-  renderTeam(); renderOver();
-  history.replaceState(null, "", `#${st.season}/${st.obj}/${st.mode}_${st.rule}${st.slot ? "/" + st.slot : ""}`);
-}
-
-(function init() {
-  const [s, o, mr, sl] = decodeURIComponent(location.hash.slice(1)).split("/");
-  if (B.seasons[s]) st.season = s;
-  if (OBJ[o]) st.obj = o;
-  if (mr) { const [m, r] = mr.split("_"); if (MODES[m]) st.mode = m; if (RULES[r]) st.rule = r; }
-  if (sl) st.slot = sl;
-  document.getElementById("built").textContent = `${B.cases} cases. Built ${B.built}.`;
-  render();
-})();
-</script>
+<script src="app.js"></script>
 </body>
 </html>
