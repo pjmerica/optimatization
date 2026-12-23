@@ -1,0 +1,78 @@
+[heavy] waiting for another agent's job to finish...
+[heavy] got the lock after 460s
+Running HiGHS 1.13.1 (git hash: 1d267d9): Copyright (c) 2026 under MIT licence terms
+MIP has 4661 rows; 9083 cols; 23856 nonzeros; 515 integer variables (505 binary)
+Coefficient ranges:
+  Matrix  [1e+00, 1e+00]
+  Cost    [4e-02, 5e+01]
+  Bound   [1e+00, 1e+00]
+  RHS     [1e+00, 2e+01]
+Assessing feasibility of MIP using primal feasibility and integrality tolerance of       1e-06
+Solution has               num          max          sum
+Col     infeasibilities      0            0            0
+Integer infeasibilities      0     3.63e-13    2.932e-12
+Row     infeasibilities      0            0            0
+Row     residuals            0            0            0
+Presolving model
+4514 rows, 8779 cols, 23111 nonzeros  0s
+4511 rows, 8779 cols, 22655 nonzeros  0s
+Presolve reductions: rows 4511(-150); columns 8779(-304); nonzeros 22655(-1201) 
+
+MIP start solution is feasible, objective value is -2742.26
+
+Solving MIP model with:
+   4511 rows
+   8779 cols (505 binary, 0 integer, 0 implied int., 8274 continuous, 0 domain fixed)
+   22655 nonzeros
+
+Src: B => Branching; C => Central rounding; F => Feasibility pump; H => Heuristic;
+     I => Shifting; J => Feasibility jump; L => Sub-MIP; P => Empty MIP; R => Randomized rounding;
+     S => Solve LP; T => Evaluate node; U => Unbounded; X => User solution; Y => HiGHS solution;
+     Z => ZI Round; l => Trivial lower; p => Trivial point; u => Trivial upper; z => Trivial zero
+
+        Nodes      |    B&B Tree     |            Objective Bounds              |  Dynamic Constraints |       Work      
+Src  Proc. InQueue |  Leaves   Expl. | BestBound       BestSol              Gap |   Cuts   InLp Confl. | LpIters     Time
+
+ J       0       0         0   0.00%   -inf            -2742.26           Large        0      0      0         0     0.2s
+
+88.1% inactive integer columns, restarting
+Model after restart has 991 rows, 1704 cols (60 bin., 0 int., 0 impl., 1644 cont., 0 dom.fix.), and 4410 nonzeros
+
+         0       0         0   0.00%   -2752.782857    -2742.26           0.38%        0      0      0      1604     0.5s
+         0       0         0   0.00%   -2752.782857    -2742.26           0.38%        0      0      0      1828     0.6s
+
+3.3% inactive integer columns, restarting
+Model after restart has 984 rows, 1688 cols (58 bin., 0 int., 0 impl., 1630 cont., 0 dom.fix.), and 4357 nonzeros
+
+         0       0         0   0.00%   -2749.425884    -2742.26           0.26%       19      0      0      5769     3.9s
+         0       0         0   0.00%   -2749.425884    -2742.26           0.26%       19     19      0      5904     4.0s
+ T       6       0         2  12.50%   -2749.425884    -2742.26           0.26%       41     19     39     17414     8.8s
+         9       0         5 100.00%   -2742.26        -2742.26           0.00%       45     19     60     17714     8.9s
+
+Solving report
+  Status            Optimal
+  Primal bound      -2742.26
+  Dual bound        -2742.26
+  Gap               0% (tolerance: 0%)
+  P-D integral      3.88119563053
+  Solution status   feasible
+                    -2742.26 (objective)
+                    0 (bound viol.)
+                    1.74368009758e-12 (int. viol.)
+                    0 (row viol.)
+  Timing            8.89
+  Max sub-MIP depth 5
+  Nodes             9
+  Repair LPs        0
+  LP iterations     17714
+                    4617 (strong br.)
+                    931 (separation)
+                    9517 (heuristics)
+warm, log:
+{'mip_allow_restart': False} cold (10.8, 2742.26, 5) warm (4.6, 2742.26, 7)
+{'presolve': 'off'} cold (10.4, 2742.26, 7) warm (6.7, 2742.26, 7)
+{'mip_detect_symmetry': False} cold (13.4, 2742.26, 3) warm (10.9, 2742.26, 9)
+{'mip_pool_soft_limit': 1000} cold (11.3, 2742.26, 3) warm (11.0, 2742.26, 9)
+{'mip_lp_age_limit': 5} cold (14.2, 2742.26, 5) warm (9.2, 2742.26, 9)
+{'simplex_strategy': 4} cold (11.9, 2742.26, 3) warm (10.6, 2742.26, 9)
+{'mip_heuristic_run_rins': False, 'mip_heuristic_run_rens': False, 'mip_heuristic_run_root_reduced_cost': False, 'mip_heuristic_run_zi_round': False, 'mip_heuristic_run_shifting': False} cold (18.4, 2742.26, 42) warm (4.7, 2742.26, 9)

@@ -32,7 +32,7 @@ from bbteams.build import ALWAYS, load_problem, season_dir  # noqa: E402
 from bbteams.config import (ADP_MODES, OBJECTIVES, RESULTS, ROUNDS, RULES, SEASONS, TEAMS,  # noqa: E402
                             WEEKS, adp_source, picks_for_slot)
 from bbteams.lineup import assign_picks, best_lineup, is_draftable  # noqa: E402
-from bbteams.model import solve  # noqa: E402
+from bbteams.model import availability, legal_on, solve  # noqa: E402
 from bbteams.scoring import season_complete  # noqa: E402
 
 
@@ -47,16 +47,71 @@ def names(season: int) -> dict:
     return dict(zip(p.player_id, p.name))
 
 
-def out_path(season, mode, rule, slot, obj) -> Path:
-    return RESULTS / str(season) / f"{mode}_{rule}" / f"{obj}_slot{slot:02d}.json"
+OUT = RESULTS                        # --out changes it (e.g. a scratch folder for a test run)
 
 
-def run_case(season: int, mode: str, rule: str, slot: int, obj: str, time_limit: float | None) -> dict:
+def out_path(season, mode, rule, slot, obj, root: Path | None = None) -> Path:
+    return (root or OUT) / str(season) / f"{mode}_{rule}" / f"{obj}_slot{slot:02d}.json"
+
+
+def previous(season: int, mode: str, rule: str, slot: int, obj: str) -> dict | None:
+    """This case's earlier result, from --out first, then results/."""
+    for root in dict.fromkeys([OUT, RESULTS]):
+        p = out_path(season, mode, rule, slot, obj, root)
+        try:
+            return json.loads(p.read_text())
+        except (OSError, ValueError):
+            continue
+    return None
+
+
+def hint_rosters(prob, season: int, mode: str, rule: str, slot: int, obj: str) -> list[list[int]]:
+    """Rosters already found: this case's earlier answer first, then related cases (any slot,
+    final ADP, strict for +1 round), to give the fluid search a starting incumbent. A hint never
+    changes a stage value (the search is exact either way). Among exactly tied teams the first
+    one offered is kept, so a re-run reports the earlier team whenever it is still optimal."""
+    idx = {pid: j for j, pid in enumerate(prob.ids)}
+    paths = [out_path(season, mode, rule, slot, obj, root) for root in dict.fromkeys([OUT, RESULTS])]
+    for root in dict.fromkeys([OUT, RESULTS]):
+        for m in dict.fromkeys([mode, "final"]):
+            for r in dict.fromkeys([rule, "strict"]):
+                paths += [out_path(season, m, r, s, obj, root) for s in range(1, TEAMS + 1)]
+    out = []
+    for p in dict.fromkeys(paths):
+        if not p.exists():
+            continue
+        try:
+            ros = [idx.get(x["player_id"]) for x in json.loads(p.read_text())["roster"]]
+        except (ValueError, KeyError):
+            continue
+        if None not in ros and sorted(ros) not in out:
+            out.append(sorted(ros))
+    return out
+
+
+def keep_day(prob, sol, prev: dict | None, picks, slack) -> int:
+    """The draft day to report. The search reports the latest day the team is legal on; if the
+    earlier result has the same team and that team is legal on its day, that day is kept (the
+    team's score does not depend on the day)."""
+    if not prev or prev.get("draft_day") not in prob.days:
+        return sol.day
+    if sorted(x["player_id"] for x in prev.get("roster", [])) != sorted(prob.ids[j] for j in sol.roster):
+        return sol.day
+    d = prob.days.index(prev["draft_day"])
+    return d if legal_on(availability(prob.adp[d:d + 1], slack)[0], sol.roster, picks) else sol.day
+
+
+def run_case(season: int, mode: str, rule: str, slot: int, obj: str, time_limit: float | None,
+             use_hints: bool = True) -> dict:
     prob = problem(season, mode)
     picks = picks_for_slot(slot)
     stages = OBJECTIVES[obj]
     slack = RULES[rule]
-    sol = solve(prob, picks, stages, slack=slack, time_limit=time_limit)
+    # fluid only: a related team legal on some day is a starting incumbent for the block search
+    hints = hint_rosters(prob, season, mode, rule, slot, obj) if use_hints and mode == "fluid" else None
+    sol = solve(prob, picks, stages, slack=slack, time_limit=time_limit, hints=hints)
+    if use_hints:
+        sol.day = keep_day(prob, sol, previous(season, mode, rule, slot, obj), picks, slack)
     R = sol.roster
     day_adp = prob.adp[sol.day]
 
@@ -70,9 +125,9 @@ def run_case(season: int, mode: str, rule: str, slot: int, obj: str, time_limit:
         lineups[w] = chosen
     exact = [round(sum(weekly[w] for w in ws), 2) for ws in stages]
     diffs = [round(e - v, 2) for e, v in zip(exact, sol.stage_values)]
-    # the solver may leave a slot empty rather than start a negative score; the exact score
-    # can then be lower. Anything else would be a bug.
+    # a certified answer is scored exactly as Underdog scores it; anything else would be a bug
     assert all(d <= 0.011 for d in diffs), f"exact score above solver value: {diffs}"
+    assert not sol.certified or all(abs(d) < 0.005 for d in diffs), f"certified but off by {diffs}"
 
     nm = names(season)
     by_pid = {prob.ids[j]: j for j in R}
@@ -96,13 +151,18 @@ def run_case(season: int, mode: str, rule: str, slot: int, obj: str, time_limit:
         "roster": roster, "open_picks": empty,
         "open_picks_note": "any available player; they add nothing in weeks 1-17" if empty else "",
         "status": sol.status, "mip_gaps": sol.gaps, "seconds": round(sol.seconds, 1),
+        "certified": sol.certified, "lineup_model": sol.method, "milps": sol.nodes,
     }
 
 
 def _task(args):
-    season, mode, rule, slot, obj, tl = args
+    season, mode, rule, slot, obj, tl, out, use_hints = args
+    global OUT
+    OUT = out
     t = time.time()
-    res = run_case(season, mode, rule, slot, obj, tl)
+    res = run_case(season, mode, rule, slot, obj, tl, use_hints)
+    if not res["certified"]:
+        print(f"WARNING {args[:5]}: not certified optimal (status {res['status']})", flush=True)
     p = out_path(season, mode, rule, slot, obj)
     p.parent.mkdir(parents=True, exist_ok=True)
     tmp = p.with_suffix(".tmp")
@@ -121,7 +181,13 @@ def main():
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--time-limit", type=float, default=None, help="seconds per solver stage")
     ap.add_argument("--redo", action="store_true", help="re-run finished cases")
+    ap.add_argument("--out", type=Path, default=RESULTS, help="results folder (default results/)")
+    ap.add_argument("--no-hints", action="store_true",
+                    help="ignore earlier results: no starting teams for the fluid search, and the "
+                         "reported day is the search's own (latest legal day)")
     a = ap.parse_args()
+    global OUT
+    OUT = a.out
 
     tasks = []
     for s in a.seasons:
@@ -139,7 +205,7 @@ def main():
                 for obj in a.objectives:
                     for slot in a.slots:
                         if a.redo or not out_path(s, mode, rule, slot, obj).exists():
-                            tasks.append((s, mode, rule, slot, obj, a.time_limit))
+                            tasks.append((s, mode, rule, slot, obj, a.time_limit, a.out, not a.no_hints))
     print(f"{len(tasks)} cases to run")
     if a.workers <= 1:
         for t in tasks:
