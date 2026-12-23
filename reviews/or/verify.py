@@ -290,7 +290,7 @@ def published(season, mode, rule, obj, slot):
     return json.loads(p.read_text())
 
 
-def verify(season, mode, rule, obj, slot, solver="cpsat", cache={}):
+def verify(season, mode, rule, obj, slot, solver="cpsat", cache={}, deadline=None):
     prob = cache.get((season, mode))
     if prob is None:
         cache.clear()
@@ -307,18 +307,37 @@ def verify(season, mode, rule, obj, slot, solver="cpsat", cache={}):
         best_days = [0]
         reach = 1
     else:
+        # every day is screened against the published values; a day that falls below them at any
+        # stage is dropped, a day that reaches them (or beats them) is solved out. Each day's
+        # result is saved as it comes, so a long case can be finished over several jobs.
+        prog = Path(__file__).resolve().parent / "verify_days" / f"{season}_{mode}_{rule}_{obj}_{slot:02d}.jsonl"
+        prog.parent.mkdir(exist_ok=True)
+        done = {}
+        if prog.exists():
+            for line in prog.read_text().splitlines():
+                r = json.loads(line)
+                done[r["day"]] = r
         fb = FormBHighs(prob, Q, prob.adp, picks, slack, stages)
+        with open(prog, "a") as f:
+            for d in range(D):
+                if d in done:
+                    continue
+                if deadline is not None and time.time() > deadline:
+                    raise TimeoutError(f"{len(done)} of {D} days done")
+                td = time.time()
+                vals, ros = fb.solve_day(d, screen=None if D == 1 else target)
+                done[d] = {"day": d, "vals": vals, "reached": ros is not None, "milps": fb.milps,
+                           "sec": round(time.time() - td, 2)}
+                f.write(json.dumps(done[d]) + "\n"); f.flush()
         best = None
         for d in range(D):
-            # every day is screened against the published values; a day that falls below them at
-            # any stage is dropped, a day that reaches them (or beats them) is solved out
-            vals, ros = fb.solve_day(d, screen=None if D == 1 else target)
-            reach += fb.milps > 0
-            if ros is None:                            # below the published values
+            r = done[d]
+            reach += r["milps"] > 0
+            if not r["reached"]:                       # below the published values
                 continue
-            if best is None or vals > best:
-                best, best_days = vals, [d]
-            elif vals == best:
+            if best is None or r["vals"] > best:
+                best, best_days = r["vals"], [d]
+            elif r["vals"] == best:
                 best_days.append(d)
         if best is None:
             best = "every day below the published values"
@@ -327,7 +346,8 @@ def verify(season, mode, rule, obj, slot, solver="cpsat", cache={}):
     return {"case": f"{season}:{mode}:{rule}:{obj}:{slot}", "solver": solver, "published": target,
             "independent": best, "match": best == target, "days": D, "days_solved_as_milp": reach,
             "best_days": [prob.days[d] for d in best_days][:5],
-            "published_day_is_a_best_day": pub_day in best_days, "seconds": round(time.time() - t0, 1)}
+            "published_day_is_a_best_day": pub_day in best_days,
+            "seconds": round(time.time() - t0 if D == 1 else sum(r.get("sec", 0) for r in done.values()), 1)}
 
 
 SAMPLE = [
@@ -353,6 +373,7 @@ def main():
     ap.add_argument("--solver", default="highs", choices=["cpsat", "highs"])
     ap.add_argument("--out", default=str(Path(__file__).resolve().parent / "verify_log.jsonl"))
     ap.add_argument("--budget", type=float, default=1e9, help="start no new case after this many seconds")
+    ap.add_argument("--stop", type=float, default=0, help="fluid: stop after this many seconds (days done are kept)")
     a = ap.parse_args()
     cases = a.cases + (SAMPLE if a.sample else [])
     done = set()
@@ -369,7 +390,11 @@ def main():
                 print("budget used; stopping", flush=True)
                 break
             try:
-                r = verify(int(s), mode, rule, obj, int(slot), a.solver)
+                r = verify(int(s), mode, rule, obj, int(slot), a.solver,
+                           deadline=t0 + a.stop if a.stop else None)
+            except TimeoutError as e:                  # saved day by day: the next run goes on
+                print(f"{c}: stopped, {e}", flush=True)
+                break
             except RuntimeError as e:                  # a time limit: recorded, not a match
                 r = {"case": c, "solver": solver if solver != "highs" else "highs-B", "error": str(e)}
             print(json.dumps(r), flush=True)
