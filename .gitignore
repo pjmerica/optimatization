@@ -10,3 +10,6 @@ __pycache__/
 .pytest_cache/
 *.pyc
 .venv/
+
+# headless Chrome profile used for UI screenshots
+reviews/ui/chrome/
