@@ -10,6 +10,26 @@ nflverse's stats.
 
 **See the teams: https://pjmerica.github.io/optimatization/** (built from `results/` by `scripts/site.py`).
 
+### The page
+
+`docs/` (no build step, no outside files, works offline). Five views, each a shareable link:
+
+- **Team**: one season's best team for a target, ADP mode, rule and draft slot; all 12 slots with
+  their gap to the best; the best-ball lineup each week; the roster (pick, ADP, pick minus ADP,
+  points, weeks started); an 18 x 12 draft board of every slot's own best team.
+- **All seasons**: season x slot heatmap of the target score, best slots starred; every ADP mode and
+  rule side by side.
+- **Compare**: any two teams: week windows, weekly chart, roster differences.
+- **Players**: in how many of each season's best teams a player appears.
+- **Method**: targets, ADP modes, rules, every term, scoring and known limits.
+
+The best slot wins on the target, then on the tiebreaks; slots level on every stage are all marked
+best, on the page and in `results/REPORT.md`. `py scripts/site.py` rebuilds `docs/teams_data.js`
+from `results/` (layout in its docstring; the same results give the same bytes). A new rule's label
+goes in `RULE_TEXT` in `site.py`. `py -m pytest` checks that the page data matches `results/` and,
+with Node installed, renders every case and view (`tests/site_smoke.js`). Screenshots:
+`py reviews/ui/shots.py`.
+
 ## Decisions (owner, 2026-12-22)
 
 | Question | Decision |
@@ -144,7 +164,7 @@ each group:
   in every season. p80 costs 1.8 points at week 17 and 29 over the season; its teams come together
   about half the time.
 - **Draft slot hardly matters for week 17.** In every season 2008-2025 two or more slots tie for the
-  best final-strict week-17 score (in 5 seasons all 12 do); the report names the lowest-numbered.
+  best final-strict week-17 score (in 5 seasons all 12 do); the tiebreaks then separate most of them.
   Weeks 15-17 do depend on the slot, but no slot wins consistently.
 - **The best team is one of several close ones:** 4-9 different week-17 starting groups within 1%
   of the best, 30 or more for weeks 15-17.

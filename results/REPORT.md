@@ -1,31 +1,31 @@
 # Best possible Best Ball Mania drafts
 
-Each team is the best 18-man roster a drafter could have taken from one draft slot, given ADP, scored with hindsight using Underdog's best-ball lineup and scoring. Bold points = the player was in that week's best lineup. See README.md for the method.
+Each team is the best 18-man roster a drafter could have taken from one draft slot, given ADP, scored with hindsight using Underdog's best-ball lineup and scoring. Bold points = the player was in that week's best lineup. The best slot wins on the target, then on the tiebreaks; slots level on every stage are all listed. See README.md for the method.
 
 ## Week 17 (ties broken by weeks 15-16, then weeks 1-14)
 
 | Season | ADP source | final ADP, strict | fluid ADP, strict | final ADP, +1 round | fluid ADP, +1 round |
 |---|---|---|---|---|---|
-| 2008 | ffc | 214.74 (slot 1) | - | 222.54 (slot 1) | - |
-| 2009 | ffc | 228.44 (slot 1) | - | 228.44 (slot 1) | - |
-| 2010 | ffc | 203.10 (slot 6) | - | 203.10 (slot 1) | - |
-| 2011 | ffc | 248.60 (slot 3) | - | 261.10 (slot 2) | - |
-| 2012 | ffc | 237.82 (slot 7) | - | 242.72 (slot 1) | - |
-| 2013 | ffc | 229.74 (slot 5) | - | 229.74 (slot 1) | - |
-| 2014 | ffc | 222.92 (slot 1) | - | 222.92 (slot 1) | - |
-| 2015 | ffc | 190.72 (slot 1) | - | 194.52 (slot 1) | - |
-| 2016 | ffc | 222.50 (slot 1) | - | 222.50 (slot 1) | - |
-| 2017 | ffc | 211.88 (slot 1) | - | 211.88 (slot 1) | - |
-| 2018 | ffc | 225.16 (slot 1) | - | 225.16 (slot 1) | - |
-| 2019 | ffc | 220.82 (slot 1) | - | 220.82 (slot 1) | - |
-| 2020 | bbm1 | 262.08 (slot 1) | 262.08 (slot 1) | 262.08 (slot 1) | 262.08 (slot 1) |
-| 2021 | bbm | 246.24 (slot 7) | 247.14 (slot 1) | 247.14 (slot 1) | 247.14 (slot 1) |
-| 2022 | bbm | 223.18 (slot 1) | 227.38 (slot 6) | 231.78 (slot 3) | 235.28 (slot 3) |
-| 2023 | bbm | 220.24 (slot 1) | 227.44 (slot 10) | 227.44 (slot 1) | 227.44 (slot 1) |
-| 2024 | bbm | 227.78 (slot 3) | 228.18 (slot 4) | 231.08 (slot 1) | 231.08 (slot 1) |
-| 2025 | bbm | 220.72 (slot 9) | 221.62 (slot 10) | 232.92 (slot 1) | 233.12 (slot 2) |
+| 2008 | ffc | 214.74 (slots 1, 2, 3, 4, 5) | - | 222.54 (slots 3, 4, 5, 6) | - |
+| 2009 | ffc | 228.44 (slots 4, 5, 6) | - | 228.44 (slots 7, 8, 9) | - |
+| 2010 | ffc | 203.10 (slots 6, 7) | - | 203.10 (slots 6, 7) | - |
+| 2011 | ffc | 248.60 (slots 3, 4, 5, 6, 7) | - | 261.10 (slots 6, 7, 8, 9, 10) | - |
+| 2012 | ffc | 237.82 (slots 7, 8, 9) | - | 242.72 (slots 4, 5, 6, 7, 8) | - |
+| 2013 | ffc | 229.74 (slot 6) | - | 229.74 (slot 7) | - |
+| 2014 | ffc | 222.92 (slots 7, 8, 9) | - | 222.92 (slot 7) | - |
+| 2015 | ffc | 190.72 (slot 2) | - | 194.52 (slots 4, 5, 6, 7, 8, 9, 10, 11, 12) | - |
+| 2016 | ffc | 222.50 (slot 11) | - | 222.50 (slot 2) | - |
+| 2017 | ffc | 211.88 (slots 1, 2, 3, 4, 5, 6, 7, 8, 9) | - | 211.88 (slots 4, 5, 6, 7, 8, 9, 10, 11, 12) | - |
+| 2018 | ffc | 225.16 (slot 2) | - | 225.16 (slot 11) | - |
+| 2019 | ffc | 220.82 (slots 1, 2, 3, 4, 5, 6) | - | 220.82 (slots 7, 8, 9, 10, 11, 12) | - |
+| 2020 | bbm1 | 262.08 (slots 5, 6) | 262.08 (slots 1, 2, 3, 4, 5, 6) | 262.08 (slots 7, 8, 9) | 262.08 (slots 7, 8, 9, 10, 11, 12) |
+| 2021 | bbm | 246.24 (slots 8, 9, 10) | 247.14 (slot 1) | 247.14 (slots 3, 4, 5) | 247.14 (slots 1, 2, 3, 4, 5, 6, 7, 8) |
+| 2022 | bbm | 223.18 (slot 10) | 227.38 (slot 6) | 231.78 (slot 3) | 235.28 (slots 6, 7) |
+| 2023 | bbm | 220.24 (slots 9, 10) | 227.44 (slots 11, 12) | 227.44 (slots 3, 4) | 227.44 (slots 6, 7, 8) |
+| 2024 | bbm | 227.78 (slots 4, 5, 6) | 228.18 (slots 7, 8, 9) | 231.08 (slots 7, 8, 9, 10) | 231.08 (slots 8, 9, 10) |
+| 2025 | bbm | 220.72 (slots 9, 10) | 221.62 (slot 10) | 232.92 (slots 3, 4) | 233.12 (slot 11) |
 
-### 2008: 214.74 pts, slot 1 (final ADP, strict)
+### 2008: 214.74 pts, slot 1 (final ADP, strict; level on every stage with slots 2, 3, 4, 5)
 
 | Pick | Player | Pos | ADP | Wk 17 |
 |---|---|---|---|---|
@@ -50,32 +50,32 @@ Each team is the best 18-man roster a drafter could have taken from one draft sl
 
 All slots: 1: 214.74, 2: 214.74, 3: 214.74, 4: 214.74, 5: 214.74, 6: 213.04, 7: 213.04, 8: 213.04, 9: 213.04, 10: 213.04, 11: 213.04, 12: 213.04
 
-### 2009: 228.44 pts, slot 1 (final ADP, strict)
+### 2009: 228.44 pts, slot 4 (final ADP, strict; level on every stage with slots 5, 6)
 
 | Pick | Player | Pos | ADP | Wk 17 |
 |---|---|---|---|---|
-| 1.01 (1) | Roddy White | WR | 22.3 | 15.6 |
-| 2.12 (24) | Aaron Rodgers | QB | 26.9 | 19.6 |
-| 3.01 (25) | Vincent Jackson | WR | 39.5 | 0.0 |
-| 4.12 (48) | Dallas Clark | TE | 54.1 | 8.7 |
-| 5.01 (49) | Jonathan Stewart | RB | 80.5 | 18.5 |
-| 6.12 (72) | Darren Sproles | RB | 95.0 | 1.8 |
-| 7.01 (73) | Brett Favre | QB | 97.0 | **28.8** |
-| 8.12 (96) | Fred Jackson | RB | 110.5 | **29.7** |
-| 9.01 (97) | Willis McGahee | RB | 131.4 | **34.7** |
-| 10.12 (120) | Miles Austin | WR | 136.7 | 12.5 |
-| 11.01 (121) | Brent Celek | TE | 151.3 | 13.1 |
-| 12.12 (144) | Jamaal Charles | RB | 152.3 | **38.7** |
-| 13.01 (145) | Sidney Rice | WR | 165.6 | **26.2** |
-| 14.12 (168) | Jabar Gaffney | WR | undrafted | **28.3** |
-| 15.01 (169) | Jerome Harrison | RB | undrafted | 21.7 |
-| 16.12 (192) | Devin Aromashodu | WR | undrafted | **19.1** |
-| 17.01 (193) | Mike Wallace | WR | undrafted | 13.4 |
-| 18.12 (216) | Zach Miller | TE | undrafted | **22.9** |
+| 1.04 (4) | Roddy White | WR | 22.3 | 15.6 |
+| 2.09 (21) | Aaron Rodgers | QB | 26.9 | 19.6 |
+| 3.04 (28) | Vincent Jackson | WR | 39.5 | 0.0 |
+| 4.09 (45) | DeSean Jackson | WR | 45.1 | 6.8 |
+| 5.04 (52) | Dallas Clark | TE | 54.1 | 8.7 |
+| 6.09 (69) | Jonathan Stewart | RB | 80.5 | 18.5 |
+| 7.04 (76) | Darren Sproles | RB | 95.0 | 1.8 |
+| 8.09 (93) | Brett Favre | QB | 97.0 | **28.8** |
+| 9.04 (100) | Fred Jackson | RB | 110.5 | **29.7** |
+| 10.09 (117) | Willis McGahee | RB | 131.4 | **34.7** |
+| 11.04 (124) | Miles Austin | WR | 136.7 | 12.5 |
+| 12.09 (141) | Brent Celek | TE | 151.3 | 13.1 |
+| 13.04 (148) | Jamaal Charles | RB | 152.3 | **38.7** |
+| 14.09 (165) | Sidney Rice | WR | 165.6 | **26.2** |
+| 15.04 (172) | Jabar Gaffney | WR | undrafted | **28.3** |
+| 16.09 (189) | Jerome Harrison | RB | undrafted | 21.7 |
+| 17.04 (196) | Devin Aromashodu | WR | undrafted | **19.1** |
+| 18.09 (213) | Zach Miller | TE | undrafted | **22.9** |
 
 All slots: 1: 228.44, 2: 228.44, 3: 228.44, 4: 228.44, 5: 228.44, 6: 228.44, 7: 228.44, 8: 228.44, 9: 228.44, 10: 228.44, 11: 228.44, 12: 228.44
 
-### 2010: 203.10 pts, slot 6 (final ADP, strict)
+### 2010: 203.10 pts, slot 6 (final ADP, strict; level on every stage with slot 7)
 
 | Pick | Player | Pos | ADP | Wk 17 |
 |---|---|---|---|---|
@@ -100,7 +100,7 @@ All slots: 1: 228.44, 2: 228.44, 3: 228.44, 4: 228.44, 5: 228.44, 6: 228.44, 7: 
 
 All slots: 1: 197.20, 2: 197.20, 3: 197.20, 4: 197.20, 5: 197.20, 6: 203.10, 7: 203.10, 8: 203.10, 9: 203.10, 10: 203.10, 11: 203.10, 12: 203.10
 
-### 2011: 248.60 pts, slot 3 (final ADP, strict)
+### 2011: 248.60 pts, slot 3 (final ADP, strict; level on every stage with slots 4, 5, 6, 7)
 
 | Pick | Player | Pos | ADP | Wk 17 |
 |---|---|---|---|---|
@@ -125,7 +125,7 @@ All slots: 1: 197.20, 2: 197.20, 3: 197.20, 4: 197.20, 5: 197.20, 6: 203.10, 7: 
 
 All slots: 1: 242.30, 2: 242.30, 3: 248.60, 4: 248.60, 5: 248.60, 6: 248.60, 7: 248.60, 8: 248.60, 9: 248.60, 10: 248.60, 11: 248.30, 12: 238.60
 
-### 2012: 237.82 pts, slot 7 (final ADP, strict)
+### 2012: 237.82 pts, slot 7 (final ADP, strict; level on every stage with slots 8, 9)
 
 | Pick | Player | Pos | ADP | Wk 17 |
 |---|---|---|---|---|
@@ -150,107 +150,107 @@ All slots: 1: 242.30, 2: 242.30, 3: 248.60, 4: 248.60, 5: 248.60, 6: 248.60, 7: 
 
 All slots: 1: 235.82, 2: 235.82, 3: 235.82, 4: 235.82, 5: 235.82, 6: 235.82, 7: 237.82, 8: 237.82, 9: 237.82, 10: 237.82, 11: 237.82, 12: 237.82
 
-### 2013: 229.74 pts, slot 5 (final ADP, strict)
+### 2013: 229.74 pts, slot 6 (final ADP, strict)
 
 | Pick | Player | Pos | ADP | Wk 17 |
 |---|---|---|---|---|
-| 1.05 (5) | Matt Forte | RB | 12.7 | **35.7** |
-| 2.08 (20) | Demaryius Thomas | WR | 25.5 | **26.3** |
-| 3.05 (29) | Drew Brees | QB | 30.7 | **38.0** |
-| 4.08 (44) | Jason Witten | TE | 44.8 | **19.5** |
-| 5.05 (53) | Pierre Garcon | WR | 56.1 | 8.6 |
-| 6.08 (68) | DeSean Jackson | WR | 71.7 | 4.3 |
-| 7.05 (77) | Anquan Boldin | WR | 85.7 | **26.5** |
-| 8.08 (92) | Golden Tate | WR | 106.3 | **23.1** |
-| 9.05 (101) | Andy Dalton | QB | 116.6 | 23.5 |
-| 10.08 (116) | Joique Bell | RB | 137.2 | 7.6 |
-| 11.05 (125) | LeGarrette Blount | RB | 149.2 | **30.9** |
-| 12.08 (140) | Julian Edelman | WR | 161.5 | 13.0 |
-| 13.05 (149) | Donald Brown | RB | undrafted | 11.0 |
-| 14.08 (164) | Rashad Jennings | RB | undrafted | 2.7 |
-| 15.05 (173) | Jerrel Jernigan | WR | undrafted | **29.7** |
-| 16.08 (188) | Julius Thomas | TE | undrafted | 6.1 |
-| 17.05 (197) | Matt Asiata | RB | undrafted | 10.3 |
-| 18.08 (212) | Nick Foles | QB | undrafted | 16.0 |
+| 1.06 (6) | Matt Forte | RB | 12.7 | **35.7** |
+| 2.07 (19) | Demaryius Thomas | WR | 25.5 | **26.3** |
+| 3.06 (30) | Drew Brees | QB | 30.7 | **38.0** |
+| 4.07 (43) | Jason Witten | TE | 44.8 | **19.5** |
+| 5.06 (54) | Pierre Garcon | WR | 56.1 | 8.6 |
+| 6.07 (67) | DeSean Jackson | WR | 71.7 | 4.3 |
+| 7.06 (78) | Anquan Boldin | WR | 85.7 | **26.5** |
+| 8.07 (91) | Greg Jennings | WR | 91.8 | 6.9 |
+| 9.06 (102) | Golden Tate | WR | 106.3 | **23.1** |
+| 10.07 (115) | Andy Dalton | QB | 116.6 | 23.5 |
+| 11.06 (126) | Joique Bell | RB | 137.2 | 7.6 |
+| 12.07 (139) | LeGarrette Blount | RB | 149.2 | **30.9** |
+| 13.06 (150) | Julian Edelman | WR | 161.5 | 13.0 |
+| 14.07 (163) | Rashad Jennings | RB | undrafted | 2.7 |
+| 15.06 (174) | Jerrel Jernigan | WR | undrafted | **29.7** |
+| 16.07 (187) | Julius Thomas | TE | undrafted | 6.1 |
+| 17.06 (198) | Matt Asiata | RB | undrafted | 10.3 |
+| 18.07 (211) | Nick Foles | QB | undrafted | 16.0 |
 
 All slots: 1: 225.04, 2: 225.04, 3: 225.04, 4: 225.04, 5: 229.74, 6: 229.74, 7: 225.04, 8: 225.04, 9: 225.04, 10: 225.04, 11: 225.04, 12: 225.04
 
-### 2014: 222.92 pts, slot 1 (final ADP, strict)
+### 2014: 222.92 pts, slot 7 (final ADP, strict; level on every stage with slots 8, 9)
 
 | Pick | Player | Pos | ADP | Wk 17 |
 |---|---|---|---|---|
-| 1.01 (1) | Antonio Brown | WR | 18.4 | **28.3** |
-| 2.12 (24) | Le'Veon Bell | RB | 30.4 | 13.0 |
-| 3.01 (25) | Michael Floyd | WR | 46.3 | **31.3** |
-| 4.12 (48) | Mike Wallace | WR | 76.1 | 0.0 |
-| 5.01 (49) | Eric Decker | WR | 83.3 | **33.1** |
-| 6.12 (72) | Lamar Miller | RB | 87.7 | **23.8** |
-| 7.01 (73) | Jeremy Hill | RB | 96.2 | 12.0 |
-| 8.12 (96) | Rueben Randle | WR | 100.9 | 18.8 |
-| 9.01 (97) | Russell Wilson | QB | 106.1 | 9.3 |
-| 10.12 (120) | Knile Davis | RB | 151.4 | 2.3 |
-| 11.01 (121) | Antonio Gates | TE | 154.1 | 8.7 |
-| 12.12 (144) | Eli Manning | QB | undrafted | 20.2 |
-| 13.01 (145) | Harry Douglas | WR | undrafted | 5.3 |
-| 14.12 (168) | Coby Fleener | TE | undrafted | **20.1** |
-| 15.01 (169) | C.J. Anderson | RB | undrafted | **29.7** |
-| 16.12 (192) | Luke Willson | TE | undrafted | 4.2 |
-| 17.01 (193) | Geno Smith | QB | undrafted | **26.1** |
-| 18.12 (216) | Odell Beckham | WR | undrafted | **30.5** |
+| 1.07 (7) | Dez Bryant | WR | 9.1 | 23.9 |
+| 2.06 (18) | Antonio Brown | WR | 18.4 | **28.3** |
+| 3.07 (31) | Emmanuel Sanders | WR | 40.5 | 10.3 |
+| 4.06 (42) | Michael Floyd | WR | 46.3 | **31.3** |
+| 5.07 (55) | Eric Decker | WR | 83.3 | **33.1** |
+| 6.06 (66) | Lamar Miller | RB | 87.7 | **23.8** |
+| 7.07 (79) | Jeremy Hill | RB | 96.2 | 12.0 |
+| 8.06 (90) | Rueben Randle | WR | 100.9 | 18.8 |
+| 9.07 (103) | Russell Wilson | QB | 106.1 | 9.3 |
+| 10.06 (114) | Knile Davis | RB | 151.4 | 2.3 |
+| 11.07 (127) | Antonio Gates | TE | 154.1 | 8.7 |
+| 12.06 (138) | Eli Manning | QB | undrafted | 20.2 |
+| 13.07 (151) | Matt Asiata | RB | undrafted | 11.8 |
+| 14.06 (162) | Coby Fleener | TE | undrafted | **20.1** |
+| 15.07 (175) | C.J. Anderson | RB | undrafted | **29.7** |
+| 16.06 (186) | Luke Willson | TE | undrafted | 4.2 |
+| 17.07 (199) | Geno Smith | QB | undrafted | **26.1** |
+| 18.06 (210) | Odell Beckham | WR | undrafted | **30.5** |
 
 All slots: 1: 222.92, 2: 222.92, 3: 222.92, 4: 222.92, 5: 222.92, 6: 222.92, 7: 222.92, 8: 222.92, 9: 222.92, 10: 222.92, 11: 222.92, 12: 222.92
 
-### 2015: 190.72 pts, slot 1 (final ADP, strict)
+### 2015: 190.72 pts, slot 2 (final ADP, strict)
 
 | Pick | Player | Pos | ADP | Wk 17 |
 |---|---|---|---|---|
-| 1.01 (1) | Antonio Brown | WR | 2.5 | **29.2** |
-| 2.12 (24) | Jordan Matthews | WR | 24.4 | **20.9** |
-| 3.01 (25) | Brandon Marshall | WR | 50.5 | **22.6** |
-| 4.12 (48) | Danny Woodhead | RB | 69.0 | 10.2 |
-| 5.01 (49) | Rashad Jennings | RB | 81.7 | **24.6** |
-| 6.12 (72) | Terrance Williams | WR | 112.4 | **21.3** |
-| 7.01 (73) | Ronnie Hillman | RB | 114.0 | **19.7** |
-| 8.12 (96) | David Johnson | RB | 118.0 | 7.4 |
-| 9.01 (97) | Cam Newton | QB | 119.1 | **32.7** |
-| 10.12 (120) | Zach Ertz | TE | 126.2 | **19.7** |
-| 11.01 (121) | DeAngelo Williams | RB | 129.1 | 3.1 |
-| 12.12 (144) | Allen Hurns | WR | 153.9 | 3.2 |
-| 13.01 (145) | Jordan Reed | TE | 158.4 | 6.5 |
-| 14.12 (168) | Ted Ginn | WR | undrafted | 0.0 |
-| 15.01 (169) | Gary Barnidge | TE | undrafted | 10.6 |
-| 16.12 (192) | Kamar Aiken | WR | undrafted | 10.1 |
-| 17.01 (193) | Kirk Cousins | QB | undrafted | 19.0 |
-| 18.12 (216) | Jerick McKinnon | RB | undrafted | 6.3 |
+| 1.02 (2) | Antonio Brown | WR | 2.5 | **29.2** |
+| 2.11 (23) | Jordan Matthews | WR | 24.4 | **20.9** |
+| 3.02 (26) | Emmanuel Sanders | WR | 31.9 | 10.4 |
+| 4.11 (47) | Brandon Marshall | WR | 50.5 | **22.6** |
+| 5.02 (50) | Danny Woodhead | RB | 69.0 | 10.2 |
+| 6.11 (71) | Rashad Jennings | RB | 81.7 | **24.6** |
+| 7.02 (74) | Terrance Williams | WR | 112.4 | **21.3** |
+| 8.11 (95) | Ronnie Hillman | RB | 114.0 | **19.7** |
+| 9.02 (98) | David Johnson | RB | 118.0 | 7.4 |
+| 10.11 (119) | Cam Newton | QB | 119.1 | **32.7** |
+| 11.02 (122) | Zach Ertz | TE | 126.2 | **19.7** |
+| 12.11 (143) | Allen Hurns | WR | 153.9 | 3.2 |
+| 13.02 (146) | Jordan Reed | TE | 158.4 | 6.5 |
+| 14.11 (167) | Ted Ginn | WR | undrafted | 0.0 |
+| 15.02 (170) | Gary Barnidge | TE | undrafted | 10.6 |
+| 16.11 (191) | Kirk Cousins | QB | undrafted | 19.0 |
+| 17.02 (194) | Jerick McKinnon | RB | undrafted | 6.3 |
+| 18.11 (215) | Javorius Allen | RB | undrafted | 10.0 |
 
 All slots: 1: 190.72, 2: 190.72, 3: 186.22, 4: 186.22, 5: 186.22, 6: 186.22, 7: 186.22, 8: 186.22, 9: 186.22, 10: 186.22, 11: 186.22, 12: 186.22
 
-### 2016: 222.50 pts, slot 1 (final ADP, strict)
+### 2016: 222.50 pts, slot 11 (final ADP, strict)
 
 | Pick | Player | Pos | ADP | Wk 17 |
 |---|---|---|---|---|
-| 1.01 (1) | Devonta Freeman | RB | 19.2 | **26.2** |
-| 2.12 (24) | Julian Edelman | WR | 35.1 | **27.7** |
-| 3.01 (25) | Aaron Rodgers | QB | 38.7 | **34.2** |
-| 4.12 (48) | Doug Baldwin | WR | 48.8 | 5.4 |
-| 5.01 (49) | Drew Brees | QB | 61.1 | 21.0 |
-| 6.12 (72) | Zach Ertz | TE | 88.2 | **32.4** |
-| 7.01 (73) | Bilal Powell | RB | 105.9 | 21.2 |
-| 8.12 (96) | Jay Ajayi | RB | 111.3 | 9.4 |
-| 9.01 (97) | Michael Thomas | WR | 118.7 | **26.6** |
-| 10.12 (120) | DeAndre Washington | RB | 126.2 | 6.7 |
-| 11.01 (121) | Rishard Matthews | WR | 138.3 | **21.9** |
-| 12.12 (144) | Brandon LaFell | WR | undrafted | 10.2 |
-| 13.01 (145) | Charles Clay | TE | undrafted | 3.5 |
-| 14.12 (168) | Adam Thielen | WR | undrafted | 1.2 |
-| 15.01 (169) | Rex Burkhead | RB | undrafted | **27.4** |
-| 16.12 (192) | Charcandrick West | RB | undrafted | **26.1** |
-| 17.01 (193) | Cameron Meredith | WR | undrafted | 12.2 |
-| 18.12 (216) | Ty Montgomery | WR | undrafted | 7.6 |
+| 1.11 (11) | Devonta Freeman | RB | 19.2 | **26.2** |
+| 2.02 (14) | LeSean McCoy | RB | 22.0 | 2.1 |
+| 3.11 (35) | Julian Edelman | WR | 35.1 | **27.7** |
+| 4.02 (38) | Aaron Rodgers | QB | 38.7 | **34.2** |
+| 5.11 (59) | Drew Brees | QB | 61.1 | 21.0 |
+| 6.02 (62) | Travis Kelce | TE | 64.3 | 1.3 |
+| 7.11 (83) | Zach Ertz | TE | 88.2 | **32.4** |
+| 8.02 (86) | Bilal Powell | RB | 105.9 | 21.2 |
+| 9.11 (107) | Jay Ajayi | RB | 111.3 | 9.4 |
+| 10.02 (110) | Michael Thomas | WR | 118.7 | **26.6** |
+| 11.11 (131) | Rishard Matthews | WR | 138.3 | **21.9** |
+| 12.02 (134) | Brandon LaFell | WR | undrafted | 10.2 |
+| 13.11 (155) | Charles Clay | TE | undrafted | 3.5 |
+| 14.02 (158) | Adam Thielen | WR | undrafted | 1.2 |
+| 15.11 (179) | Rex Burkhead | RB | undrafted | **27.4** |
+| 16.02 (182) | Charcandrick West | RB | undrafted | **26.1** |
+| 17.11 (203) | Cameron Meredith | WR | undrafted | 12.2 |
+| 18.02 (206) | Ty Montgomery | WR | undrafted | 7.6 |
 
 All slots: 1: 222.50, 2: 222.50, 3: 222.50, 4: 222.50, 5: 222.50, 6: 222.50, 7: 222.50, 8: 222.50, 9: 222.50, 10: 222.50, 11: 222.50, 12: 222.50
 
-### 2017: 211.88 pts, slot 1 (final ADP, strict)
+### 2017: 211.88 pts, slot 1 (final ADP, strict; level on every stage with slots 2, 3, 4, 5, 6, 7, 8, 9)
 
 | Pick | Player | Pos | ADP | Wk 17 |
 |---|---|---|---|---|
@@ -275,32 +275,32 @@ All slots: 1: 222.50, 2: 222.50, 3: 222.50, 4: 222.50, 5: 222.50, 6: 222.50, 7: 
 
 All slots: 1: 211.88, 2: 211.88, 3: 211.88, 4: 211.88, 5: 211.88, 6: 211.88, 7: 211.88, 8: 211.88, 9: 211.88, 10: 211.88, 11: 211.88, 12: 211.88
 
-### 2018: 225.16 pts, slot 1 (final ADP, strict)
+### 2018: 225.16 pts, slot 2 (final ADP, strict)
 
 | Pick | Player | Pos | ADP | Wk 17 |
 |---|---|---|---|---|
-| 1.01 (1) | Jordan Howard | RB | 18.6 | **23.9** |
-| 2.12 (24) | Mike Evans | WR | 24.7 | **25.6** |
-| 3.01 (25) | Tyreek Hill | WR | 26.2 | **26.1** |
-| 4.12 (48) | Deshaun Watson | QB | 50.4 | 22.0 |
-| 5.01 (49) | Chris Carson | RB | 68.0 | 19.4 |
-| 6.12 (72) | Kyle Rudolph | TE | 80.1 | 3.9 |
-| 7.01 (73) | Robbie Chosen | WR | 85.3 | 3.9 |
-| 8.12 (96) | Mike Williams | WR | 99.6 | 13.9 |
-| 9.01 (97) | C.J. Anderson | RB | 119.2 | **22.9** |
-| 10.12 (120) | George Kittle | TE | 135.9 | **25.4** |
-| 11.01 (121) | Chris Godwin Jr. | WR | 143.0 | **26.4** |
-| 12.12 (144) | Mohamed Sanu | WR | 164.0 | 16.9 |
-| 13.01 (145) | Garrett Celek | TE | undrafted | 0.0 |
-| 14.12 (168) | Damien Williams | RB | undrafted | 12.4 |
-| 15.01 (169) | Wendell Smallwood | RB | undrafted | 9.7 |
-| 16.12 (192) | Blake Jarwin | TE | undrafted | **33.4** |
-| 17.01 (193) | Robert Foster | WR | undrafted | 10.1 |
-| 18.12 (216) | Josh Allen | QB | undrafted | **41.5** |
+| 1.02 (2) | Jordan Howard | RB | 18.6 | **23.9** |
+| 2.11 (23) | Mike Evans | WR | 24.7 | **25.6** |
+| 3.02 (26) | Tyreek Hill | WR | 26.2 | **26.1** |
+| 4.11 (47) | Deshaun Watson | QB | 50.4 | 22.0 |
+| 5.02 (50) | Chris Carson | RB | 68.0 | 19.4 |
+| 6.11 (71) | Kyle Rudolph | TE | 80.1 | 3.9 |
+| 7.02 (74) | Robbie Chosen | WR | 85.3 | 3.9 |
+| 8.11 (95) | Mike Williams | WR | 99.6 | 13.9 |
+| 9.02 (98) | Robert Woods | WR | 102.3 | 3.5 |
+| 10.11 (119) | C.J. Anderson | RB | 119.2 | **22.9** |
+| 11.02 (122) | George Kittle | TE | 135.9 | **25.4** |
+| 12.11 (143) | Chris Godwin Jr. | WR | 143.0 | **26.4** |
+| 13.02 (146) | Garrett Celek | TE | undrafted | 0.0 |
+| 14.11 (167) | Damien Williams | RB | undrafted | 12.4 |
+| 15.02 (170) | Wendell Smallwood | RB | undrafted | 9.7 |
+| 16.11 (191) | Blake Jarwin | TE | undrafted | **33.4** |
+| 17.02 (194) | Robert Foster | WR | undrafted | 10.1 |
+| 18.11 (215) | Josh Allen | QB | undrafted | **41.5** |
 
 All slots: 1: 225.16, 2: 225.16, 3: 223.86, 4: 223.86, 5: 223.86, 6: 223.86, 7: 223.86, 8: 223.86, 9: 223.86, 10: 223.86, 11: 223.86, 12: 223.86
 
-### 2019: 220.82 pts, slot 1 (final ADP, strict)
+### 2019: 220.82 pts, slot 1 (final ADP, strict; level on every stage with slots 2, 3, 4, 5, 6)
 
 | Pick | Player | Pos | ADP | Wk 17 |
 |---|---|---|---|---|
@@ -325,32 +325,32 @@ All slots: 1: 225.16, 2: 225.16, 3: 223.86, 4: 223.86, 5: 223.86, 6: 223.86, 7: 
 
 All slots: 1: 220.82, 2: 220.82, 3: 220.82, 4: 220.82, 5: 220.82, 6: 220.82, 7: 220.82, 8: 220.82, 9: 220.82, 10: 220.82, 11: 220.82, 12: 220.82
 
-### 2020: 262.08 pts, slot 1 (final ADP, strict)
+### 2020: 262.08 pts, slot 5 (final ADP, strict; level on every stage with slot 6)
 
 | Pick | Player | Pos | ADP | Wk 17 |
 |---|---|---|---|---|
-| 1.01 (1) | Derrick Henry | RB | 6.5 | **35.0** |
-| 2.12 (24) | Jonathan Taylor | RB | 29.8 | **37.9** |
-| 3.01 (25) | Mike Evans | WR | 32.4 | 6.1 |
-| 4.12 (48) | Stefon Diggs | WR | 63.6 | 11.1 |
-| 5.01 (49) | Darren Waller | TE | 71.6 | **22.2** |
-| 6.12 (72) | Marvin Jones | WR | 74.0 | **34.0** |
-| 7.01 (73) | Brandin Cooks | WR | 79.4 | **34.1** |
-| 8.12 (96) | Sterling Shepard | WR | 102.0 | **29.6** |
-| 9.01 (97) | Tony Pollard | RB | 109.2 | 4.9 |
-| 10.12 (120) | Cam Newton | QB | 123.9 | **38.0** |
-| 11.01 (121) | AJ Dillon | RB | 155.6 | 0.3 |
-| 12.12 (144) | Jimmy Graham | TE | 203.4 | 1.5 |
-| 13.01 (145) | Antonio Brown | WR | 203.9 | **31.3** |
-| 14.12 (168) | Zach Pascal | WR | 207.4 | 5.1 |
-| 15.01 (169) | Nelson Agholor | WR | 207.7 | 6.2 |
-| 16.12 (192) | Jalen Hurts | QB | 210.2 | 17.3 |
-| 17.01 (193) | Jeff Wilson | RB | 212.2 | 22.3 |
-| 18.12 (216) | Andy Dalton | QB | 216.0 | 13.6 |
+| 1.05 (5) | Derrick Henry | RB | 6.5 | **35.0** |
+| 2.08 (20) | Jonathan Taylor | RB | 29.8 | **37.9** |
+| 3.05 (29) | Mike Evans | WR | 32.4 | 6.1 |
+| 4.08 (44) | Stefon Diggs | WR | 63.6 | 11.1 |
+| 5.05 (53) | Darren Waller | TE | 71.6 | **22.2** |
+| 6.08 (68) | Marvin Jones | WR | 74.0 | **34.0** |
+| 7.05 (77) | Brandin Cooks | WR | 79.4 | **34.1** |
+| 8.08 (92) | Josh Allen | QB | 93.3 | 20.3 |
+| 9.05 (101) | Sterling Shepard | WR | 102.0 | **29.6** |
+| 10.08 (116) | Cam Newton | QB | 123.9 | **38.0** |
+| 11.05 (125) | AJ Dillon | RB | 155.6 | 0.3 |
+| 12.08 (140) | J.D. McKissic | RB | 195.9 | 5.5 |
+| 13.05 (149) | Giovani Bernard | RB | 202.7 | 0.7 |
+| 14.08 (164) | Jimmy Graham | TE | 203.4 | 1.5 |
+| 15.05 (173) | Antonio Brown | WR | 203.9 | **31.3** |
+| 16.08 (188) | Zach Pascal | WR | 207.4 | 5.1 |
+| 17.05 (197) | Nelson Agholor | WR | 207.7 | 6.2 |
+| 18.08 (212) | Jeff Wilson | RB | 212.2 | 22.3 |
 
 All slots: 1: 262.08, 2: 262.08, 3: 262.08, 4: 262.08, 5: 262.08, 6: 262.08, 7: 255.08, 8: 255.08, 9: 255.08, 10: 255.08, 11: 255.08, 12: 255.08
 
-### 2020: 262.08 pts, slot 1 (fluid ADP, strict, drafted 2020-07-28)
+### 2020: 262.08 pts, slot 1 (fluid ADP, strict, drafted 2020-07-28; level on every stage with slots 2, 3, 4, 5, 6)
 
 | Pick | Player | Pos | ADP | Wk 17 |
 |---|---|---|---|---|
@@ -375,28 +375,28 @@ All slots: 1: 262.08, 2: 262.08, 3: 262.08, 4: 262.08, 5: 262.08, 6: 262.08, 7: 
 
 All slots: 1: 262.08, 2: 262.08, 3: 262.08, 4: 262.08, 5: 262.08, 6: 262.08, 7: 255.08, 8: 255.08, 9: 255.08, 10: 255.08, 11: 255.08, 12: 255.08
 
-### 2021: 246.24 pts, slot 7 (final ADP, strict)
+### 2021: 246.24 pts, slot 8 (final ADP, strict; level on every stage with slots 9, 10)
 
 | Pick | Player | Pos | ADP | Wk 17 |
 |---|---|---|---|---|
-| 1.07 (7) | Najee Harris | RB | 15.4 | **28.1** |
-| 2.06 (18) | DK Metcalf | WR | 18.9 | **27.9** |
-| 3.07 (31) | Tee Higgins | WR | 47.4 | 7.7 |
-| 4.06 (42) | Mark Andrews | TE | 53.6 | 11.9 |
-| 5.07 (55) | Ja'Marr Chase | WR | 58.7 | **50.1** |
-| 6.06 (66) | Deebo Samuel Sr. | WR | 74.4 | 15.7 |
-| 7.07 (79) | Brandin Cooks | WR | 94.8 | 16.1 |
-| 8.06 (90) | Noah Fant | TE | 107.7 | **18.2** |
-| 9.07 (103) | Joe Burrow | QB | 125.1 | **34.8** |
-| 10.06 (114) | Gabe Davis | WR | 137.5 | 5.5 |
-| 11.07 (127) | Amon-Ra St. Brown | WR | 158.1 | **31.4** |
-| 12.06 (138) | Rashaad Penny | RB | 200.5 | **31.5** |
-| 13.07 (151) | Darrel Williams | RB | 208.2 | **24.2** |
-| 14.06 (162) | Justin Jackson | RB | 213.3 | 7.6 |
-| 15.07 (175) | Duke Johnson | RB | 215.7 | 7.5 |
-| 16.06 (186) | Isaiah McKenzie | WR | 215.9 | 1.4 |
-| 17.07 (199) | Jeff Wilson | RB | 215.9 | 0.0 |
-| 18.06 (210) | Tyler Huntley | QB | 216.0 | 12.3 |
+| 1.08 (8) | Najee Harris | RB | 15.4 | **28.1** |
+| 2.05 (17) | DK Metcalf | WR | 18.9 | **27.9** |
+| 3.08 (32) | Tee Higgins | WR | 47.4 | 7.7 |
+| 4.05 (41) | Mark Andrews | TE | 53.6 | 11.9 |
+| 5.08 (56) | Ja'Marr Chase | WR | 58.7 | **50.1** |
+| 6.05 (65) | Damien Harris | RB | 65.1 | 17.2 |
+| 7.08 (80) | Brandin Cooks | WR | 94.8 | 16.1 |
+| 8.05 (89) | Noah Fant | TE | 107.7 | **18.2** |
+| 9.08 (104) | Joe Burrow | QB | 125.1 | **34.8** |
+| 10.05 (113) | Gabe Davis | WR | 137.5 | 5.5 |
+| 11.08 (128) | Hunter Henry | TE | 156.2 | 5.2 |
+| 12.05 (137) | Amon-Ra St. Brown | WR | 158.1 | **31.4** |
+| 13.08 (152) | Rashaad Penny | RB | 200.5 | **31.5** |
+| 14.05 (161) | Darrel Williams | RB | 208.2 | **24.2** |
+| 15.08 (176) | Justin Jackson | RB | 213.3 | 7.6 |
+| 16.05 (185) | Duke Johnson | RB | 215.7 | 7.5 |
+| 17.08 (200) | Jeff Wilson | RB | 215.9 | 0.0 |
+| 18.05 (209) | Tyler Huntley | QB | 216.0 | 12.3 |
 
 All slots: 1: 241.14, 2: 241.14, 3: 241.14, 4: 241.14, 5: 241.14, 6: 241.14, 7: 246.24, 8: 246.24, 9: 246.24, 10: 246.24, 11: 246.24, 12: 246.24
 
@@ -425,28 +425,28 @@ All slots: 1: 241.14, 2: 241.14, 3: 241.14, 4: 241.14, 5: 241.14, 6: 241.14, 7: 
 
 All slots: 1: 247.14, 2: 246.24, 3: 246.24, 4: 246.24, 5: 246.24, 6: 246.24, 7: 246.24, 8: 246.24, 9: 246.24, 10: 246.24, 11: 246.24, 12: 246.24
 
-### 2022: 223.18 pts, slot 1 (final ADP, strict)
+### 2022: 223.18 pts, slot 10 (final ADP, strict)
 
 | Pick | Player | Pos | ADP | Wk 17 |
 |---|---|---|---|---|
-| 1.01 (1) | Davante Adams | WR | 10.6 | **30.8** |
-| 2.12 (24) | Mike Evans | WR | 24.8 | **43.7** |
-| 3.01 (25) | Travis Etienne | RB | 37.0 | **21.5** |
-| 4.12 (48) | Brandon Aiyuk | WR | 68.7 | **22.2** |
-| 5.01 (49) | Dalton Schultz | TE | 72.7 | **21.1** |
-| 6.12 (72) | Amari Cooper | WR | 85.1 | **24.0** |
-| 7.01 (73) | Tom Brady | QB | 87.5 | **37.7** |
-| 8.12 (96) | Kirk Cousins | QB | 116.6 | 10.9 |
-| 9.01 (97) | Jahan Dotson | WR | 126.2 | 5.2 |
-| 10.12 (120) | K.J. Osborn | WR | 147.9 | 15.4 |
-| 11.01 (121) | Tyler Allgeier | RB | 149.5 | 16.0 |
-| 12.12 (144) | Jamaal Williams | RB | 157.7 | **22.2** |
-| 13.01 (145) | Tyler Higbee | TE | 164.5 | 2.6 |
-| 14.12 (168) | Jerick McKinnon | RB | 178.7 | 20.1 |
-| 15.01 (169) | Zay Jones | WR | 180.8 | 3.9 |
-| 16.12 (192) | Kendrick Bourne | WR | 211.4 | 2.3 |
-| 17.01 (193) | D'Onta Foreman | RB | 213.2 | 3.5 |
-| 18.12 (216) | Juwan Johnson | TE | 216.0 | 8.7 |
+| 1.10 (10) | Davante Adams | WR | 10.6 | **30.8** |
+| 2.03 (15) | Mike Evans | WR | 24.8 | **43.7** |
+| 3.10 (34) | Travis Etienne | RB | 37.0 | **21.5** |
+| 4.03 (39) | George Kittle | TE | 52.7 | 10.3 |
+| 5.10 (58) | Brandon Aiyuk | WR | 68.7 | **22.2** |
+| 6.03 (63) | Dalton Schultz | TE | 72.7 | **21.1** |
+| 7.10 (82) | Amari Cooper | WR | 85.1 | **24.0** |
+| 8.03 (87) | Tom Brady | QB | 87.5 | **37.7** |
+| 9.10 (106) | Kirk Cousins | QB | 116.6 | 10.9 |
+| 10.03 (111) | Jahan Dotson | WR | 126.2 | 5.2 |
+| 11.10 (130) | K.J. Osborn | WR | 147.9 | 15.4 |
+| 12.03 (135) | Jamaal Williams | RB | 157.7 | **22.2** |
+| 13.10 (154) | Tyler Higbee | TE | 164.5 | 2.6 |
+| 14.03 (159) | Jerick McKinnon | RB | 178.7 | 20.1 |
+| 15.10 (178) | Zay Jones | WR | 180.8 | 3.9 |
+| 16.03 (183) | Kendrick Bourne | WR | 211.4 | 2.3 |
+| 17.10 (202) | D'Onta Foreman | RB | 213.2 | 3.5 |
+| 18.03 (207) | Latavius Murray | RB | 216.0 | 9.2 |
 
 All slots: 1: 223.18, 2: 223.18, 3: 223.18, 4: 223.18, 5: 223.18, 6: 223.18, 7: 223.18, 8: 223.18, 9: 223.18, 10: 223.18, 11: 218.08, 12: 218.08
 
@@ -475,107 +475,107 @@ All slots: 1: 223.18, 2: 223.18, 3: 223.18, 4: 223.18, 5: 223.18, 6: 223.18, 7: 
 
 All slots: 1: 223.18, 2: 223.18, 3: 223.18, 4: 223.18, 5: 223.18, 6: 227.38, 7: 227.38, 8: 227.38, 9: 227.38, 10: 227.38, 11: 223.18, 12: 218.08
 
-### 2023: 220.24 pts, slot 1 (final ADP, strict)
+### 2023: 220.24 pts, slot 9 (final ADP, strict; level on every stage with slot 10)
 
 | Pick | Player | Pos | ADP | Wk 17 |
 |---|---|---|---|---|
-| 1.01 (1) | CeeDee Lamb | WR | 11.7 | **33.7** |
-| 2.12 (24) | Lamar Jackson | QB | 30.7 | **36.3** |
-| 3.01 (25) | DJ Moore | WR | 37.0 | **26.4** |
-| 4.12 (48) | George Pickens | WR | 59.0 | 16.6 |
-| 5.01 (49) | James Cook | RB | 66.0 | 4.9 |
-| 6.12 (72) | James Conner | RB | 82.6 | **25.8** |
-| 7.01 (73) | Isiah Pacheco | RB | 88.7 | **26.0** |
-| 8.12 (96) | Jared Goff | QB | 130.1 | 12.8 |
-| 9.01 (97) | Sam LaPorta | TE | 132.1 | 11.9 |
-| 10.12 (120) | Juwan Johnson | TE | 145.2 | **19.0** |
-| 11.01 (121) | Rashee Rice | WR | 150.1 | 15.2 |
-| 12.12 (144) | Jayden Reed | WR | 158.4 | **23.9** |
-| 13.01 (145) | DJ Chark | WR | 174.3 | 2.3 |
-| 14.12 (168) | Ty Chandler | RB | 190.4 | 7.9 |
-| 15.01 (169) | Josh Palmer | WR | 194.3 | 0.0 |
-| 16.12 (192) | Puka Nacua | WR | 199.5 | 16.2 |
-| 17.01 (193) | Kyren Williams | RB | 209.7 | **29.1** |
-| 18.12 (216) | Noah Brown | WR | 216.0 | 1.3 |
+| 1.09 (9) | CeeDee Lamb | WR | 11.7 | **33.7** |
+| 2.04 (16) | Lamar Jackson | QB | 30.7 | **36.3** |
+| 3.09 (33) | DJ Moore | WR | 37.0 | **26.4** |
+| 4.04 (40) | Breece Hall | RB | 44.5 | 23.1 |
+| 5.09 (57) | George Pickens | WR | 59.0 | 16.6 |
+| 6.04 (64) | James Cook | RB | 66.0 | 4.9 |
+| 7.09 (81) | James Conner | RB | 82.6 | **25.8** |
+| 8.04 (88) | Isiah Pacheco | RB | 88.7 | **26.0** |
+| 9.09 (105) | Jared Goff | QB | 130.1 | 12.8 |
+| 10.04 (112) | Sam LaPorta | TE | 132.1 | 11.9 |
+| 11.09 (129) | Juwan Johnson | TE | 145.2 | **19.0** |
+| 12.04 (136) | Rashee Rice | WR | 150.1 | 15.2 |
+| 13.09 (153) | Jayden Reed | WR | 158.4 | **23.9** |
+| 14.04 (160) | DJ Chark | WR | 174.3 | 2.3 |
+| 15.09 (177) | Ty Chandler | RB | 190.4 | 7.9 |
+| 16.04 (184) | Puka Nacua | WR | 199.5 | 16.2 |
+| 17.09 (201) | Kyren Williams | RB | 209.7 | **29.1** |
+| 18.04 (208) | Tre Tucker | WR | 216.0 | 4.6 |
 
 All slots: 1: 220.24, 2: 220.24, 3: 220.24, 4: 220.24, 5: 220.24, 6: 220.24, 7: 220.24, 8: 220.24, 9: 220.24, 10: 220.24, 11: 220.24, 12: 217.64
 
-### 2023: 227.44 pts, slot 10 (fluid ADP, strict, drafted 2023-08-17)
+### 2023: 227.44 pts, slot 11 (fluid ADP, strict, drafted 2023-07-28; level on every stage with slot 12)
 
 | Pick | Player | Pos | ADP | Wk 17 |
 |---|---|---|---|---|
-| 1.10 (10) | CeeDee Lamb | WR | 11.5 | **33.7** |
-| 2.03 (15) | Davante Adams | WR | 15.4 | **31.1** |
-| 3.10 (34) | Lamar Jackson | QB | 34.6 | **36.3** |
-| 4.03 (39) | DJ Moore | WR | 42.0 | **26.4** |
-| 5.10 (58) | George Pickens | WR | 70.7 | 16.6 |
-| 6.03 (63) | James Conner | RB | 80.5 | **25.8** |
-| 7.10 (82) | James Cook | RB | 83.1 | 4.9 |
-| 8.03 (87) | Isiah Pacheco | RB | 90.8 | **26.0** |
-| 9.10 (106) | Jared Goff | QB | 128.9 | 12.8 |
-| 10.03 (111) | Derek Carr | QB | 146.9 | 15.6 |
-| 11.10 (130) | Sam LaPorta | TE | 149.4 | 11.9 |
-| 12.03 (135) | DJ Chark | WR | 153.1 | 2.3 |
-| 13.10 (154) | Juwan Johnson | TE | 176.6 | **19.0** |
-| 14.03 (159) | Ty Chandler | RB | 201.9 | 7.9 |
-| 15.10 (178) | Puka Nacua | WR | 212.0 | 16.2 |
-| 16.03 (183) | Josh Palmer | WR | 212.6 | 0.0 |
-| 17.10 (202) | Kyren Williams | RB | 214.7 | **29.1** |
-| 18.03 (207) | Tre Tucker | WR | 216.0 | 4.6 |
+| 1.11 (11) | CeeDee Lamb | WR | 11.2 | **33.7** |
+| 2.02 (14) | Davante Adams | WR | 14.2 | **31.1** |
+| 3.11 (35) | Lamar Jackson | QB | 35.1 | **36.3** |
+| 4.02 (38) | DJ Moore | WR | 48.1 | **26.4** |
+| 5.11 (59) | George Pickens | WR | 76.3 | 16.6 |
+| 6.02 (62) | James Conner | RB | 82.6 | **25.8** |
+| 7.11 (83) | Isiah Pacheco | RB | 86.2 | **26.0** |
+| 8.02 (86) | James Cook | RB | 94.0 | 4.9 |
+| 9.11 (107) | Jared Goff | QB | 131.2 | 12.8 |
+| 10.02 (110) | Rashee Rice | WR | 142.4 | 15.2 |
+| 11.11 (131) | Derek Carr | QB | 150.2 | 15.6 |
+| 12.02 (134) | DJ Chark | WR | 158.8 | 2.3 |
+| 13.11 (155) | Sam LaPorta | TE | 160.7 | 11.9 |
+| 14.02 (158) | Juwan Johnson | TE | 175.5 | **19.0** |
+| 15.11 (179) | Ty Chandler | RB | 198.5 | 7.9 |
+| 16.02 (182) | Josh Palmer | WR | 213.3 | 0.0 |
+| 17.11 (203) | Puka Nacua | WR | 213.5 | 16.2 |
+| 18.02 (206) | Kyren Williams | RB | 215.9 | **29.1** |
 
 All slots: 1: 220.24, 2: 220.24, 3: 220.24, 4: 220.24, 5: 220.24, 6: 220.24, 7: 220.24, 8: 220.24, 9: 220.24, 10: 227.44, 11: 227.44, 12: 227.44
 
-### 2024: 227.78 pts, slot 3 (final ADP, strict)
+### 2024: 227.78 pts, slot 4 (final ADP, strict; level on every stage with slots 5, 6)
 
 | Pick | Player | Pos | ADP | Wk 17 |
 |---|---|---|---|---|
-| 1.03 (3) | Jonathan Taylor | RB | 15.2 | **26.6** |
-| 2.10 (22) | Malik Nabers | WR | 23.8 | **32.6** |
-| 3.03 (27) | Tee Higgins | WR | 41.6 | **34.6** |
-| 4.10 (46) | Trey McBride | TE | 46.1 | **24.3** |
-| 5.03 (51) | Brian Thomas Jr. | WR | 68.1 | 20.4 |
-| 6.10 (70) | James Conner | RB | 74.9 | 1.8 |
-| 7.03 (75) | Joe Burrow | QB | 90.3 | **37.0** |
-| 8.10 (94) | Jayden Daniels | QB | 95.0 | 32.8 |
-| 9.03 (99) | Chase Brown | RB | 102.2 | 11.1 |
-| 10.10 (118) | Jared Goff | QB | 124.9 | 25.8 |
-| 11.03 (123) | Chuba Hubbard | RB | 141.7 | 0.0 |
-| 12.10 (142) | Adam Thielen | WR | 154.5 | **25.5** |
-| 13.03 (147) | Bucky Irving | RB | 157.6 | **21.0** |
-| 14.10 (166) | Marvin Mims Jr. | WR | 190.4 | **26.2** |
-| 15.03 (171) | Jonnu Smith | TE | 190.9 | 10.1 |
-| 16.10 (190) | Chig Okonkwo | TE | 210.9 | 8.4 |
-| 17.03 (195) | Olamide Zaccheaus | WR | 215.9 | 19.3 |
-| 18.10 (214) | Jalen Coker | WR | 216.0 | 4.5 |
+| 1.04 (4) | Jonathan Taylor | RB | 15.2 | **26.6** |
+| 2.09 (21) | Malik Nabers | WR | 23.8 | **32.6** |
+| 3.04 (28) | Tee Higgins | WR | 41.6 | **34.6** |
+| 4.09 (45) | Trey McBride | TE | 46.1 | **24.3** |
+| 5.04 (52) | Brian Thomas Jr. | WR | 68.1 | 20.4 |
+| 6.09 (69) | James Conner | RB | 74.9 | 1.8 |
+| 7.04 (76) | Joe Burrow | QB | 90.3 | **37.0** |
+| 8.09 (93) | Jayden Daniels | QB | 95.0 | 32.8 |
+| 9.04 (100) | Chase Brown | RB | 102.2 | 11.1 |
+| 10.09 (117) | Jared Goff | QB | 124.9 | 25.8 |
+| 11.04 (124) | Chuba Hubbard | RB | 141.7 | 0.0 |
+| 12.09 (141) | Adam Thielen | WR | 154.5 | **25.5** |
+| 13.04 (148) | Bucky Irving | RB | 157.6 | **21.0** |
+| 14.09 (165) | Rashod Bateman | WR | 165.5 | 1.7 |
+| 15.04 (172) | Marvin Mims Jr. | WR | 190.4 | **26.2** |
+| 16.09 (189) | Jonnu Smith | TE | 190.9 | 10.1 |
+| 17.04 (196) | Chig Okonkwo | TE | 210.9 | 8.4 |
+| 18.09 (213) | Olamide Zaccheaus | WR | 215.9 | 19.3 |
 
 All slots: 1: 222.58, 2: 225.68, 3: 227.78, 4: 227.78, 5: 227.78, 6: 227.78, 7: 227.78, 8: 227.78, 9: 227.78, 10: 227.78, 11: 227.78, 12: 227.78
 
-### 2024: 228.18 pts, slot 4 (fluid ADP, strict, drafted 2024-04-30)
+### 2024: 228.18 pts, slot 7 (fluid ADP, strict, drafted 2024-06-15; level on every stage with slots 8, 9)
 
 | Pick | Player | Pos | ADP | Wk 17 |
 |---|---|---|---|---|
-| 1.04 (4) | Jonathan Taylor | RB | 16.7 | **26.6** |
-| 2.09 (21) | Malik Nabers | WR | 25.8 | **32.6** |
-| 3.04 (28) | Derrick Henry | RB | 32.5 | **23.5** |
-| 4.09 (45) | Tee Higgins | WR | 45.7 | **34.6** |
-| 5.04 (52) | Brian Thomas Jr. | WR | 70.9 | 20.4 |
-| 6.09 (69) | Joe Burrow | QB | 73.6 | **37.0** |
-| 7.04 (76) | James Conner | RB | 80.0 | 1.8 |
-| 8.09 (93) | Jameson Williams | WR | 100.4 | 22.0 |
-| 9.04 (100) | Jared Goff | QB | 116.9 | 25.8 |
-| 10.09 (117) | Jayden Daniels | QB | 122.2 | 32.8 |
-| 11.04 (124) | Chuba Hubbard | RB | 144.6 | 0.0 |
-| 12.09 (141) | Marvin Mims Jr. | WR | 161.7 | **26.2** |
-| 13.04 (148) | Adam Thielen | WR | 166.3 | **25.5** |
-| 14.09 (165) | Jonnu Smith | TE | 176.4 | 10.1 |
-| 15.04 (172) | Rashod Bateman | WR | 188.9 | 1.7 |
-| 16.09 (189) | Chig Okonkwo | TE | 198.3 | 8.4 |
-| 17.04 (196) | Zach Ertz | TE | 212.9 | **22.2** |
-| 18.09 (213) | Ameer Abdullah | RB | 216.0 | 16.2 |
+| 1.07 (7) | Jonathan Taylor | RB | 16.2 | **26.6** |
+| 2.06 (18) | Malik Nabers | WR | 26.3 | **32.6** |
+| 3.07 (31) | Derrick Henry | RB | 33.0 | **23.5** |
+| 4.06 (42) | Tee Higgins | WR | 42.6 | **34.6** |
+| 5.07 (55) | Brian Thomas Jr. | WR | 74.3 | 20.4 |
+| 6.06 (66) | Joe Burrow | QB | 83.0 | **37.0** |
+| 7.07 (79) | James Conner | RB | 94.7 | 1.8 |
+| 8.06 (90) | Jayden Daniels | QB | 102.5 | 32.8 |
+| 9.07 (103) | Chase Brown | RB | 120.0 | 11.1 |
+| 10.06 (114) | Jared Goff | QB | 126.5 | 25.8 |
+| 11.07 (127) | Adam Thielen | WR | 159.0 | **25.5** |
+| 12.06 (138) | Rashod Bateman | WR | 160.5 | 1.7 |
+| 13.07 (151) | Chuba Hubbard | RB | 171.1 | 0.0 |
+| 14.06 (162) | Marvin Mims Jr. | WR | 174.6 | **26.2** |
+| 15.07 (175) | Chig Okonkwo | TE | 190.7 | 8.4 |
+| 16.06 (186) | Jonnu Smith | TE | 195.8 | 10.1 |
+| 17.07 (199) | Zach Ertz | TE | 215.4 | **22.2** |
+| 18.06 (210) | Olamide Zaccheaus | WR | 216.0 | 19.3 |
 
 All slots: 1: 227.78, 2: 227.78, 3: 227.78, 4: 228.18, 5: 228.18, 6: 228.18, 7: 228.18, 8: 228.18, 9: 228.18, 10: 227.78, 11: 227.78, 12: 227.78
 
-### 2025: 220.72 pts, slot 9 (final ADP, strict)
+### 2025: 220.72 pts, slot 9 (final ADP, strict; level on every stage with slot 10)
 
 | Pick | Player | Pos | ADP | Wk 17 |
 |---|---|---|---|---|
@@ -629,26 +629,26 @@ All slots: 1: 220.92, 2: 220.92, 3: 220.92, 4: 220.92, 5: 220.92, 6: 220.92, 7: 
 
 | Season | ADP source | final ADP, strict | fluid ADP, strict | final ADP, +1 round | fluid ADP, +1 round |
 |---|---|---|---|---|---|
-| 2008 | ffc | 616.64 (slot 6) | - | 625.94 (slot 3) | - |
-| 2009 | ffc | 657.28 (slot 4) | - | 661.08 (slot 7) | - |
-| 2010 | ffc | 609.96 (slot 3) | - | 623.86 (slot 6) | - |
-| 2011 | ffc | 658.62 (slot 3) | - | 676.62 (slot 6) | - |
+| 2008 | ffc | 616.64 (slots 6, 7, 8, 9, 10) | - | 625.94 (slots 3, 4, 5, 6, 7) | - |
+| 2009 | ffc | 657.28 (slots 4, 5, 6) | - | 661.08 (slots 7, 8, 9) | - |
+| 2010 | ffc | 609.96 (slot 3) | - | 623.86 (slots 6, 7, 8, 9, 10) | - |
+| 2011 | ffc | 658.62 (slots 3, 4, 5, 6, 7) | - | 676.62 (slots 6, 7, 8, 9, 10) | - |
 | 2012 | ffc | 652.96 (slot 5) | - | 663.18 (slot 8) | - |
-| 2013 | ffc | 633.68 (slot 1) | - | 651.48 (slot 7) | - |
+| 2013 | ffc | 633.68 (slots 1, 2, 3) | - | 651.48 (slot 7) | - |
 | 2014 | ffc | 630.78 (slot 6) | - | 634.38 (slot 7) | - |
-| 2015 | ffc | 659.02 (slot 1) | - | 668.92 (slot 8) | - |
-| 2016 | ffc | 636.84 (slot 9) | - | 654.34 (slot 1) | - |
-| 2017 | ffc | 620.84 (slot 9) | - | 630.44 (slot 4) | - |
-| 2018 | ffc | 628.12 (slot 8) | - | 646.12 (slot 4) | - |
-| 2019 | ffc | 673.88 (slot 1) | - | 686.18 (slot 7) | - |
-| 2020 | bbm1 | 701.74 (slot 5) | 703.54 (slot 3) | 717.44 (slot 7) | 718.44 (slot 9) |
-| 2021 | bbm | 671.24 (slot 2) | 675.94 (slot 1) | 682.64 (slot 7) | 687.94 (slot 6) |
-| 2022 | bbm | 625.94 (slot 3) | 627.14 (slot 5) | 638.54 (slot 10) | 638.84 (slot 8) |
-| 2023 | bbm | 639.12 (slot 9) | 644.22 (slot 2) | 657.62 (slot 4) | 663.42 (slot 6) |
-| 2024 | bbm | 651.56 (slot 2) | 651.56 (slot 2) | 661.46 (slot 10) | 664.16 (slot 7) |
-| 2025 | bbm | 652.12 (slot 9) | 662.52 (slot 7) | 675.92 (slot 3) | 686.52 (slot 2) |
+| 2015 | ffc | 659.02 (slots 1, 2) | - | 668.92 (slots 8, 9) | - |
+| 2016 | ffc | 636.84 (slots 9, 10, 11, 12) | - | 654.34 (slots 1, 2, 3, 4) | - |
+| 2017 | ffc | 620.84 (slot 9) | - | 630.44 (slots 4, 5, 6, 7, 8, 9, 10, 11, 12) | - |
+| 2018 | ffc | 628.12 (slots 8, 9) | - | 646.12 (slots 4, 5) | - |
+| 2019 | ffc | 673.88 (slot 1) | - | 686.18 (slots 7, 8, 9, 10, 11, 12) | - |
+| 2020 | bbm1 | 701.74 (slots 5, 6) | 703.54 (slots 3, 4) | 717.44 (slots 7, 8, 9) | 718.44 (slots 9, 10) |
+| 2021 | bbm | 671.24 (slots 2, 3, 4, 5, 6) | 675.94 (slots 1, 2, 3, 4, 5, 6) | 682.64 (slots 7, 8, 9, 10, 11, 12) | 687.94 (slots 6, 7, 8, 9, 10, 11, 12) |
+| 2022 | bbm | 625.94 (slots 3, 4, 5) | 627.14 (slot 5) | 638.54 (slot 10) | 638.84 (slot 8) |
+| 2023 | bbm | 639.12 (slot 9) | 644.22 (slot 2) | 657.62 (slot 4) | 663.42 (slots 6, 7, 8) |
+| 2024 | bbm | 651.56 (slots 2, 3) | 651.56 (slots 2, 3) | 661.46 (slots 10, 11) | 664.16 (slots 7, 8, 9, 10) |
+| 2025 | bbm | 652.12 (slots 9, 10) | 662.52 (slots 7, 8) | 675.92 (slots 3, 4) | 686.52 (slot 2) |
 
-### 2008: 616.64 pts, slot 6 (final ADP, strict)
+### 2008: 616.64 pts, slot 6 (final ADP, strict; level on every stage with slots 7, 8, 9, 10)
 
 | Pick | Player | Pos | ADP | Wk 15 | Wk 16 | Wk 17 |
 |---|---|---|---|---|---|---|
@@ -673,7 +673,7 @@ All slots: 1: 220.92, 2: 220.92, 3: 220.92, 4: 220.92, 5: 220.92, 6: 220.92, 7: 
 
 All slots: 1: 611.16, 2: 611.16, 3: 611.16, 4: 611.16, 5: 613.84, 6: 616.64, 7: 616.64, 8: 616.64, 9: 616.64, 10: 616.64, 11: 613.14, 12: 613.14
 
-### 2009: 657.28 pts, slot 4 (final ADP, strict)
+### 2009: 657.28 pts, slot 4 (final ADP, strict; level on every stage with slots 5, 6)
 
 | Pick | Player | Pos | ADP | Wk 15 | Wk 16 | Wk 17 |
 |---|---|---|---|---|---|---|
@@ -723,7 +723,7 @@ All slots: 1: 654.28, 2: 654.28, 3: 654.28, 4: 657.28, 5: 657.28, 6: 657.28, 7: 
 
 All slots: 1: 608.86, 2: 608.86, 3: 609.96, 4: 605.46, 5: 605.46, 6: 605.46, 7: 605.46, 8: 604.36, 9: 604.76, 10: 604.76, 11: 604.36, 12: 604.36
 
-### 2011: 658.62 pts, slot 3 (final ADP, strict)
+### 2011: 658.62 pts, slot 3 (final ADP, strict; level on every stage with slots 4, 5, 6, 7)
 
 | Pick | Player | Pos | ADP | Wk 15 | Wk 16 | Wk 17 |
 |---|---|---|---|---|---|---|
@@ -773,7 +773,7 @@ All slots: 1: 652.82, 2: 652.82, 3: 658.62, 4: 658.62, 5: 658.62, 6: 658.62, 7: 
 
 All slots: 1: 649.74, 2: 649.74, 3: 649.74, 4: 649.74, 5: 652.96, 6: 649.64, 7: 649.64, 8: 649.64, 9: 649.64, 10: 650.44, 11: 650.44, 12: 650.44
 
-### 2013: 633.68 pts, slot 1 (final ADP, strict)
+### 2013: 633.68 pts, slot 1 (final ADP, strict; level on every stage with slots 2, 3)
 
 | Pick | Player | Pos | ADP | Wk 15 | Wk 16 | Wk 17 |
 |---|---|---|---|---|---|---|
@@ -823,7 +823,7 @@ All slots: 1: 633.68, 2: 633.68, 3: 633.68, 4: 611.08, 5: 611.08, 6: 615.08, 7: 
 
 All slots: 1: 626.38, 2: 626.38, 3: 627.18, 4: 627.18, 5: 627.18, 6: 630.78, 7: 627.18, 8: 627.18, 9: 627.18, 10: 616.48, 11: 614.88, 12: 614.88
 
-### 2015: 659.02 pts, slot 1 (final ADP, strict)
+### 2015: 659.02 pts, slot 1 (final ADP, strict; level on every stage with slot 2)
 
 | Pick | Player | Pos | ADP | Wk 15 | Wk 16 | Wk 17 |
 |---|---|---|---|---|---|---|
@@ -848,7 +848,7 @@ All slots: 1: 626.38, 2: 626.38, 3: 627.18, 4: 627.18, 5: 627.18, 6: 630.78, 7: 
 
 All slots: 1: 659.02, 2: 659.02, 3: 641.12, 4: 643.02, 5: 643.02, 6: 642.42, 7: 639.02, 8: 637.92, 9: 637.92, 10: 635.62, 11: 635.62, 12: 635.62
 
-### 2016: 636.84 pts, slot 9 (final ADP, strict)
+### 2016: 636.84 pts, slot 9 (final ADP, strict; level on every stage with slots 10, 11, 12)
 
 | Pick | Player | Pos | ADP | Wk 15 | Wk 16 | Wk 17 |
 |---|---|---|---|---|---|---|
@@ -898,7 +898,7 @@ All slots: 1: 625.94, 2: 633.14, 3: 636.04, 4: 634.82, 5: 634.82, 6: 634.82, 7: 
 
 All slots: 1: 618.74, 2: 618.74, 3: 618.74, 4: 618.74, 5: 618.74, 6: 620.34, 7: 620.34, 8: 620.34, 9: 620.84, 10: 616.74, 11: 616.74, 12: 616.74
 
-### 2018: 628.12 pts, slot 8 (final ADP, strict)
+### 2018: 628.12 pts, slot 8 (final ADP, strict; level on every stage with slot 9)
 
 | Pick | Player | Pos | ADP | Wk 15 | Wk 16 | Wk 17 |
 |---|---|---|---|---|---|---|
@@ -948,7 +948,7 @@ All slots: 1: 624.40, 2: 627.82, 3: 627.82, 4: 627.82, 5: 627.82, 6: 627.82, 7: 
 
 All slots: 1: 673.88, 2: 661.98, 3: 661.98, 4: 658.98, 5: 658.98, 6: 658.98, 7: 651.58, 8: 651.78, 9: 651.78, 10: 651.78, 11: 648.68, 12: 646.98
 
-### 2020: 701.74 pts, slot 5 (final ADP, strict)
+### 2020: 701.74 pts, slot 5 (final ADP, strict; level on every stage with slot 6)
 
 | Pick | Player | Pos | ADP | Wk 15 | Wk 16 | Wk 17 |
 |---|---|---|---|---|---|---|
@@ -973,7 +973,7 @@ All slots: 1: 673.88, 2: 661.98, 3: 661.98, 4: 658.98, 5: 658.98, 6: 658.98, 7: 
 
 All slots: 1: 696.88, 2: 696.88, 3: 696.88, 4: 698.34, 5: 701.74, 6: 701.74, 7: 684.74, 8: 677.54, 9: 677.54, 10: 677.54, 11: 677.54, 12: 674.94
 
-### 2020: 703.54 pts, slot 3 (fluid ADP, strict, drafted 2020-09-02)
+### 2020: 703.54 pts, slot 3 (fluid ADP, strict, drafted 2020-09-02; level on every stage with slot 4)
 
 | Pick | Player | Pos | ADP | Wk 15 | Wk 16 | Wk 17 |
 |---|---|---|---|---|---|---|
@@ -998,7 +998,7 @@ All slots: 1: 696.88, 2: 696.88, 3: 696.88, 4: 698.34, 5: 701.74, 6: 701.74, 7: 
 
 All slots: 1: 699.22, 2: 699.22, 3: 703.54, 4: 703.54, 5: 701.74, 6: 701.74, 7: 684.74, 8: 682.22, 9: 679.36, 10: 679.36, 11: 677.94, 12: 677.54
 
-### 2021: 671.24 pts, slot 2 (final ADP, strict)
+### 2021: 671.24 pts, slot 2 (final ADP, strict; level on every stage with slots 3, 4, 5, 6)
 
 | Pick | Player | Pos | ADP | Wk 15 | Wk 16 | Wk 17 |
 |---|---|---|---|---|---|---|
@@ -1023,7 +1023,7 @@ All slots: 1: 699.22, 2: 699.22, 3: 703.54, 4: 703.54, 5: 701.74, 6: 701.74, 7: 
 
 All slots: 1: 670.94, 2: 671.24, 3: 671.24, 4: 671.24, 5: 671.24, 6: 671.24, 7: 664.04, 8: 668.74, 9: 668.74, 10: 668.74, 11: 663.44, 12: 663.44
 
-### 2021: 675.94 pts, slot 1 (fluid ADP, strict, drafted 2021-09-02)
+### 2021: 675.94 pts, slot 1 (fluid ADP, strict, drafted 2021-09-02; level on every stage with slots 2, 3, 4, 5, 6)
 
 | Pick | Player | Pos | ADP | Wk 15 | Wk 16 | Wk 17 |
 |---|---|---|---|---|---|---|
@@ -1048,7 +1048,7 @@ All slots: 1: 670.94, 2: 671.24, 3: 671.24, 4: 671.24, 5: 671.24, 6: 671.24, 7: 
 
 All slots: 1: 675.94, 2: 675.94, 3: 675.94, 4: 675.94, 5: 675.94, 6: 675.94, 7: 674.84, 8: 668.74, 9: 668.74, 10: 668.74, 11: 668.74, 12: 668.74
 
-### 2022: 625.94 pts, slot 3 (final ADP, strict)
+### 2022: 625.94 pts, slot 3 (final ADP, strict; level on every stage with slots 4, 5)
 
 | Pick | Player | Pos | ADP | Wk 15 | Wk 16 | Wk 17 |
 |---|---|---|---|---|---|---|
@@ -1148,7 +1148,7 @@ All slots: 1: 626.42, 2: 633.72, 3: 633.72, 4: 630.22, 5: 630.22, 6: 630.22, 7: 
 
 All slots: 1: 640.62, 2: 644.22, 3: 642.52, 4: 641.12, 5: 643.64, 6: 643.64, 7: 643.64, 8: 640.62, 9: 640.52, 10: 638.32, 11: 638.94, 12: 638.94
 
-### 2024: 651.56 pts, slot 2 (final ADP, strict)
+### 2024: 651.56 pts, slot 2 (final ADP, strict; level on every stage with slot 3)
 
 | Pick | Player | Pos | ADP | Wk 15 | Wk 16 | Wk 17 |
 |---|---|---|---|---|---|---|
@@ -1173,7 +1173,7 @@ All slots: 1: 640.62, 2: 644.22, 3: 642.52, 4: 641.12, 5: 643.64, 6: 643.64, 7: 
 
 All slots: 1: 644.94, 2: 651.56, 3: 651.56, 4: 645.36, 5: 645.36, 6: 645.36, 7: 644.76, 8: 644.76, 9: 642.26, 10: 642.26, 11: 642.26, 12: 642.26
 
-### 2024: 651.56 pts, slot 2 (fluid ADP, strict, drafted 2024-09-03)
+### 2024: 651.56 pts, slot 2 (fluid ADP, strict, drafted 2024-09-03; level on every stage with slot 3)
 
 | Pick | Player | Pos | ADP | Wk 15 | Wk 16 | Wk 17 |
 |---|---|---|---|---|---|---|
@@ -1198,7 +1198,7 @@ All slots: 1: 644.94, 2: 651.56, 3: 651.56, 4: 645.36, 5: 645.36, 6: 645.36, 7: 
 
 All slots: 1: 644.94, 2: 651.56, 3: 651.56, 4: 646.96, 5: 645.44, 6: 646.94, 7: 645.36, 8: 645.36, 9: 645.36, 10: 645.36, 11: 645.36, 12: 645.36
 
-### 2025: 652.12 pts, slot 9 (final ADP, strict)
+### 2025: 652.12 pts, slot 9 (final ADP, strict; level on every stage with slot 10)
 
 | Pick | Player | Pos | ADP | Wk 15 | Wk 16 | Wk 17 |
 |---|---|---|---|---|---|---|
@@ -1223,7 +1223,7 @@ All slots: 1: 644.94, 2: 651.56, 3: 651.56, 4: 646.96, 5: 645.44, 6: 646.94, 7: 
 
 All slots: 1: 642.42, 2: 644.42, 3: 644.42, 4: 644.42, 5: 644.42, 6: 644.42, 7: 650.82, 8: 650.82, 9: 652.12, 10: 652.12, 11: 649.22, 12: 649.22
 
-### 2025: 662.52 pts, slot 7 (fluid ADP, strict, drafted 2025-04-30)
+### 2025: 662.52 pts, slot 7 (fluid ADP, strict, drafted 2025-04-30; level on every stage with slot 8)
 
 | Pick | Player | Pos | ADP | Wk 15 | Wk 16 | Wk 17 |
 |---|---|---|---|---|---|---|
@@ -1253,22 +1253,22 @@ All slots: 1: 656.12, 2: 657.92, 3: 657.92, 4: 657.92, 5: 657.92, 6: 657.92, 7: 
 | Season | ADP source | final ADP, strict | fluid ADP, strict | final ADP, +1 round | fluid ADP, +1 round |
 |---|---|---|---|---|---|
 | 2008 | ffc | 2843.60 (slot 9) | - | 2886.30 (slot 4) | - |
-| 2009 | ffc | 2871.96 (slot 4) | - | 2943.56 (slot 7) | - |
+| 2009 | ffc | 2871.96 (slots 4, 5, 6) | - | 2943.56 (slots 7, 8, 9) | - |
 | 2010 | ffc | 2962.24 (slot 1) | - | 3004.54 (slot 12) | - |
-| 2011 | ffc | 3036.94 (slot 2) | - | 3116.04 (slot 9) | - |
-| 2012 | ffc | 2800.12 (slot 5) | - | 2857.22 (slot 4) | - |
-| 2013 | ffc | 3042.82 (slot 11) | - | 3143.92 (slot 1) | - |
+| 2011 | ffc | 3036.94 (slot 2) | - | 3116.04 (slots 9, 10, 11) | - |
+| 2012 | ffc | 2800.12 (slots 5, 6, 7, 8, 9) | - | 2857.22 (slots 4, 5, 6, 7, 8) | - |
+| 2013 | ffc | 3042.82 (slots 11, 12) | - | 3143.92 (slots 1, 2) | - |
 | 2014 | ffc | 2979.42 (slot 1) | - | 3043.12 (slot 12) | - |
 | 2015 | ffc | 3020.32 (slot 2) | - | 3102.68 (slot 9) | - |
-| 2016 | ffc | 2788.42 (slot 3) | - | 2855.16 (slot 1) | - |
+| 2016 | ffc | 2788.42 (slot 3) | - | 2855.16 (slots 1, 2, 3) | - |
 | 2017 | ffc | 2770.74 (slot 7) | - | 2857.54 (slot 6) | - |
 | 2018 | ffc | 2946.54 (slot 1) | - | 3054.06 (slot 4) | - |
-| 2019 | ffc | 3015.02 (slot 2) | - | 3102.92 (slot 3) | - |
-| 2020 | bbm1 | 2882.56 (slot 5) | 2898.54 (slot 10) | 3011.24 (slot 2) | 3031.04 (slot 1) |
-| 2021 | bbm | 2986.80 (slot 8) | 2986.80 (slot 8) | 3055.78 (slot 4) | 3055.78 (slot 4) |
-| 2022 | bbm | 2829.84 (slot 3) | 2829.84 (slot 3) | 2944.16 (slot 8) | 2944.16 (slot 8) |
-| 2023 | bbm | 2882.64 (slot 2) | 2937.26 (slot 2) | 2982.92 (slot 2) | 3019.06 (slot 7) |
-| 2024 | bbm | 2813.28 (slot 5) | 2878.90 (slot 4) | 2906.48 (slot 7) | 2937.08 (slot 9) |
+| 2019 | ffc | 3015.02 (slots 2, 3) | - | 3102.92 (slots 3, 4, 5, 6) | - |
+| 2020 | bbm1 | 2882.56 (slots 5, 6) | 2898.54 (slots 10, 11) | 3011.24 (slots 2, 3, 4) | 3031.04 (slots 1, 2, 3, 4) |
+| 2021 | bbm | 2986.80 (slots 8, 9) | 2986.80 (slots 8, 9) | 3055.78 (slots 4, 5) | 3055.78 (slots 4, 5) |
+| 2022 | bbm | 2829.84 (slot 3) | 2829.84 (slot 3) | 2944.16 (slots 8, 9, 10) | 2944.16 (slots 8, 9, 10) |
+| 2023 | bbm | 2882.64 (slots 2, 3) | 2937.26 (slot 2) | 2982.92 (slots 2, 3, 4, 5, 6, 7, 8) | 3019.06 (slots 7, 8, 9, 10, 11) |
+| 2024 | bbm | 2813.28 (slot 5) | 2878.90 (slot 4) | 2906.48 (slots 7, 8) | 2937.08 (slot 9) |
 | 2025 | bbm | 2788.38 (slot 6) | 2833.16 (slot 7) | 2887.98 (slot 6) | 2928.46 (slot 6) |
 
 ### 2008: 2843.60 pts, slot 9 (final ADP, strict)
@@ -1296,7 +1296,7 @@ All slots: 1: 656.12, 2: 657.92, 3: 657.92, 4: 657.92, 5: 657.92, 6: 657.92, 7: 
 
 All slots: 1: 2800.60, 2: 2800.60, 3: 2800.60, 4: 2800.60, 5: 2800.60, 6: 2807.70, 7: 2823.30, 8: 2823.30, 9: 2843.60, 10: 2831.30, 11: 2831.30, 12: 2831.30
 
-### 2009: 2871.96 pts, slot 4 (final ADP, strict)
+### 2009: 2871.96 pts, slot 4 (final ADP, strict; level on every stage with slots 5, 6)
 
 | Pick | Player | Pos | ADP | Wk 1-17 pts | Weeks started |
 |---|---|---|---|---|---|
@@ -1371,7 +1371,7 @@ All slots: 1: 2962.24, 2: 2930.92, 3: 2940.64, 4: 2940.64, 5: 2934.54, 6: 2938.4
 
 All slots: 1: 3031.34, 2: 3036.94, 3: 3026.84, 4: 3026.84, 5: 3015.74, 6: 3013.94, 7: 2989.24, 8: 2985.94, 9: 2985.94, 10: 2947.76, 11: 2947.76, 12: 2935.34
 
-### 2012: 2800.12 pts, slot 5 (final ADP, strict)
+### 2012: 2800.12 pts, slot 5 (final ADP, strict; level on every stage with slots 6, 7, 8, 9)
 
 | Pick | Player | Pos | ADP | Wk 1-17 pts | Weeks started |
 |---|---|---|---|---|---|
@@ -1396,7 +1396,7 @@ All slots: 1: 3031.34, 2: 3036.94, 3: 3026.84, 4: 3026.84, 5: 3015.74, 6: 3013.9
 
 All slots: 1: 2736.92, 2: 2760.32, 3: 2796.82, 4: 2796.82, 5: 2800.12, 6: 2800.12, 7: 2800.12, 8: 2800.12, 9: 2800.12, 10: 2796.82, 11: 2796.82, 12: 2796.82
 
-### 2013: 3042.82 pts, slot 11 (final ADP, strict)
+### 2013: 3042.82 pts, slot 11 (final ADP, strict; level on every stage with slot 12)
 
 | Pick | Player | Pos | ADP | Wk 1-17 pts | Weeks started |
 |---|---|---|---|---|---|
@@ -1546,7 +1546,7 @@ All slots: 1: 2729.84, 2: 2729.84, 3: 2729.84, 4: 2740.54, 5: 2740.54, 6: 2764.4
 
 All slots: 1: 2946.54, 2: 2923.24, 3: 2915.82, 4: 2915.82, 5: 2915.82, 6: 2915.82, 7: 2917.56, 8: 2924.12, 9: 2938.22, 10: 2926.96, 11: 2916.70, 12: 2916.70
 
-### 2019: 3015.02 pts, slot 2 (final ADP, strict)
+### 2019: 3015.02 pts, slot 2 (final ADP, strict; level on every stage with slot 3)
 
 | Pick | Player | Pos | ADP | Wk 1-17 pts | Weeks started |
 |---|---|---|---|---|---|
@@ -1571,7 +1571,7 @@ All slots: 1: 2946.54, 2: 2923.24, 3: 2915.82, 4: 2915.82, 5: 2915.82, 6: 2915.8
 
 All slots: 1: 3000.62, 2: 3015.02, 3: 3015.02, 4: 2899.82, 5: 2899.82, 6: 2899.82, 7: 2910.12, 8: 2910.12, 9: 2910.12, 10: 2910.12, 11: 2888.82, 12: 2884.72
 
-### 2020: 2882.56 pts, slot 5 (final ADP, strict)
+### 2020: 2882.56 pts, slot 5 (final ADP, strict; level on every stage with slot 6)
 
 | Pick | Player | Pos | ADP | Wk 1-17 pts | Weeks started |
 |---|---|---|---|---|---|
@@ -1596,7 +1596,7 @@ All slots: 1: 3000.62, 2: 3015.02, 3: 3015.02, 4: 2899.82, 5: 2899.82, 6: 2899.8
 
 All slots: 1: 2820.64, 2: 2849.86, 3: 2849.86, 4: 2861.76, 5: 2882.56, 6: 2882.56, 7: 2866.00, 8: 2855.84, 9: 2870.34, 10: 2870.34, 11: 2870.34, 12: 2829.84
 
-### 2020: 2898.54 pts, slot 10 (fluid ADP, strict, drafted 2020-08-16)
+### 2020: 2898.54 pts, slot 10 (fluid ADP, strict, drafted 2020-08-16; level on every stage with slot 11)
 
 | Pick | Player | Pos | ADP | Wk 1-17 pts | Weeks started |
 |---|---|---|---|---|---|
@@ -1621,7 +1621,7 @@ All slots: 1: 2820.64, 2: 2849.86, 3: 2849.86, 4: 2861.76, 5: 2882.56, 6: 2882.5
 
 All slots: 1: 2882.34, 2: 2882.34, 3: 2882.56, 4: 2885.84, 5: 2885.84, 6: 2885.84, 7: 2878.34, 8: 2878.34, 9: 2892.74, 10: 2898.54, 11: 2898.54, 12: 2892.74
 
-### 2021: 2986.80 pts, slot 8 (final ADP, strict)
+### 2021: 2986.80 pts, slot 8 (final ADP, strict; level on every stage with slot 9)
 
 | Pick | Player | Pos | ADP | Wk 1-17 pts | Weeks started |
 |---|---|---|---|---|---|
@@ -1646,7 +1646,7 @@ All slots: 1: 2882.34, 2: 2882.34, 3: 2882.56, 4: 2885.84, 5: 2885.84, 6: 2885.8
 
 All slots: 1: 2908.50, 2: 2932.10, 3: 2957.08, 4: 2975.72, 5: 2975.72, 6: 2971.52, 7: 2971.52, 8: 2986.80, 9: 2986.80, 10: 2948.82, 11: 2943.82, 12: 2937.32
 
-### 2021: 2986.80 pts, slot 8 (fluid ADP, strict, drafted 2021-09-09)
+### 2021: 2986.80 pts, slot 8 (fluid ADP, strict, drafted 2021-09-09; level on every stage with slot 9)
 
 | Pick | Player | Pos | ADP | Wk 1-17 pts | Weeks started |
 |---|---|---|---|---|---|
@@ -1721,7 +1721,7 @@ All slots: 1: 2774.04, 2: 2774.04, 3: 2829.84, 4: 2820.50, 5: 2820.50, 6: 2796.7
 
 All slots: 1: 2774.04, 2: 2782.54, 3: 2829.84, 4: 2820.50, 5: 2820.50, 6: 2796.76, 7: 2795.00, 8: 2795.00, 9: 2795.00, 10: 2793.10, 11: 2789.36, 12: 2762.16
 
-### 2023: 2882.64 pts, slot 2 (final ADP, strict)
+### 2023: 2882.64 pts, slot 2 (final ADP, strict; level on every stage with slot 3)
 
 | Pick | Player | Pos | ADP | Wk 1-17 pts | Weeks started |
 |---|---|---|---|---|---|

@@ -2,6 +2,9 @@
 
   results/summary.csv   one row per case (season, ADP mode, rule, objective, slot, scores, draft day)
   results/REPORT.md     per objective: the best team each season, and the best slot under each setting
+
+The best slot is the one whose team scores most on the target, then on the tiebreak stages (the
+owner's tiebreaks, as in the solver); slots level on every stage are all listed, as on the page.
 """
 from __future__ import annotations
 
@@ -43,8 +46,19 @@ def load():
             "weeks1_14": round(sum(wk[w] for w in range(1, 15)), 2), "season_total": r["season_total"],
             "open_picks": r["open_picks"], "seconds": r["seconds"],
             "all_optimal": all(s == "optimal" for s in r["status"]),
+            "stages": tuple(round(v, 2) for v in r["stage_values"]),
         })
     return pd.DataFrame(rows), full
+
+
+def best_slots(gg) -> list[int]:
+    """Slots whose team is best on the target and then the tiebreaks (level on every stage)."""
+    top = max(gg.stages)
+    return sorted(int(k) for k, v in zip(gg.slot, gg.stages) if v == top)
+
+
+def slots_text(slots: list[int]) -> str:
+    return f"slot{'s' if len(slots) > 1 else ''} {', '.join(map(str, slots))}"
 
 
 def team_table(r) -> str:
@@ -80,11 +94,13 @@ def main():
         print("no results yet")
         return
     RESULTS.mkdir(exist_ok=True)
-    df.sort_values(["objective", "season", "adp_mode", "rule", "slot"]).to_csv(RESULTS / "summary.csv", index=False)
+    df.drop(columns="stages").sort_values(["objective", "season", "adp_mode", "rule", "slot"]).to_csv(
+        RESULTS / "summary.csv", index=False)
     out = ["# Best possible Best Ball Mania drafts", "",
            "Each team is the best 18-man roster a drafter could have taken from one draft slot, "
            "given ADP, scored with hindsight using Underdog's best-ball lineup and scoring. "
-           "Bold points = the player was in that week's best lineup. See README.md for the method.", ""]
+           "Bold points = the player was in that week's best lineup. The best slot wins on the target, then "
+           "on the tiebreaks; slots level on every stage are all listed. See README.md for the method.", ""]
     for obj in OBJECTIVES:
         d = df[df.objective == obj]
         if d.empty:
@@ -100,9 +116,10 @@ def main():
                 if gg.empty:
                     cells.append("-")
                     continue
-                b = gg.sort_values(["target", "slot"], ascending=[False, True]).iloc[0]
+                best = best_slots(gg)
+                b = gg[gg.slot == best[0]].iloc[0]
                 n = len(gg)
-                cells.append(f"{b.target:.2f} (slot {b.slot}{'' if n == 12 else f', {n}/12 slots run'})")
+                cells.append(f"{b.target:.2f} ({slots_text(best)}{'' if n == 12 else f'; {n}/12 slots run'})")
             out.append(f"| {season} | {g.adp_source.iloc[0]} | " + " | ".join(cells) + " |")
         out.append("")
         # the best team per season, final ADP strict (the headline setting), then fluid strict
@@ -111,11 +128,13 @@ def main():
                 gg = g[(g.adp_mode == mode) & (g.rule == rule)]
                 if gg.empty:
                     continue
-                b = gg.sort_values(["target", "slot"], ascending=[False, True]).iloc[0]
+                best = best_slots(gg)
+                b = gg[gg.slot == best[0]].iloc[0]
                 r = full[(season, mode, rule, obj, int(b.slot))]
                 day = "" if mode == "final" else f", drafted {r['draft_day']}"
-                out += [f"### {season}: {b.target:.2f} pts, slot {b.slot} ({SETTING_LABEL[(mode, rule)]}{day})", "",
-                        team_table(r), ""]
+                level = f"; level on every stage with {slots_text(best[1:])}" if len(best) > 1 else ""
+                out += [f"### {season}: {b.target:.2f} pts, slot {b.slot} ({SETTING_LABEL[(mode, rule)]}{day}{level})",
+                        "", team_table(r), ""]
                 by_slot = ", ".join(f"{int(s)}: {v:.2f}" for s, v in gg.sort_values("slot")[["slot", "target"]].values)
                 out += [f"All slots: {by_slot}", ""]
     (RESULTS / "REPORT.md").write_text("\n".join(out), encoding="utf-8")

@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-23: the page rebuilt; tied best slots
+
+- **New page** (`docs/index.html`, `docs/app.js`; `reviews/UI_REVIEW.md`): Team, All seasons,
+  Compare, Players and Method views, the whole state in the link (old links still open). Draft
+  board of every slot's best team, weekly lineups, a season x slot heatmap, light and dark themes,
+  phone layout, every term defined. Targets, modes and rules come from the data. The data file is
+  0.88 MB (was 1.65) and the same results give the same bytes.
+- **Tied best slots.** The best slot now wins on the target, then on the tiebreaks, and every slot
+  level on all stages is named, on the page and in `results/REPORT.md`. The report used to name the
+  lowest slot on the target alone (2024 week 17, final strict: slot 3; now slots 4, 5, 6, which
+  also win weeks 15-16). No team changed.
+- `tests/site_smoke.js` (Node) renders all 1,728 cases and every view against the real data and
+  re-adds every lineup; `tests/test_site.py` checks the page data matches `results/`.
+
 ## 2026-12-23: method review (no published team changes)
 
 Owner: use several agents to improve the method and the page, and evaluate the algorithm with
