@@ -42,6 +42,8 @@ Fluid ADP (draft on any one day). Two exact methods:
                 (a fraction of a MILP's time) and solved as a MILP only when that bound is the
                 best open one; every roster found that is legal on some real day (and any hint
                 roster passed in) is an incumbent, and the search stops when no open bound beats it.
+                A block is cut where its team becomes illegal in every part (not simply halved),
+                so no part can return the same team again.
 """
 from __future__ import annotations
 
@@ -104,6 +106,35 @@ def legal_days(avail: np.ndarray, roster: list[int], picks: list[int]) -> np.nda
     a = np.sort(avail[:, roster], axis=1)
     p = np.sort(picks)[: len(roster)]
     return np.flatnonzero((a >= p).all(axis=1))
+
+
+def split_block(avail: np.ndarray, roster: list[int], picks: list[int]) -> list[int]:
+    """Cut points for a block (rows of avail) whose roster is legal on the block's best-ADP vector
+    but on none of its days. Each part's best-ADP vector must make the roster illegal, so no part
+    can find it again (branching that cuts off the relaxed solution). Preferred: two parts, cut as
+    near the middle as possible; otherwise the fewest parts, cut greedily from the left (legality
+    only grows as a part gains days, so the greedy partition is the shortest). Returns the inner
+    cut points (offsets into the block), at least one."""
+    h = avail.shape[0]
+    p = np.sort(picks)[: len(roster)]
+    A = avail[:, roster]
+
+    def legal_rows(M):                       # legality of the roster on each row of M
+        return (np.sort(M, axis=1) >= p).all(axis=1)
+    pre = legal_rows(np.maximum.accumulate(A, axis=0))               # days [0, m+1)
+    suf = legal_rows(np.maximum.accumulate(A[::-1], axis=0))[::-1]   # days [m, h)
+    both = [m for m in range(1, h) if not pre[m - 1] and not suf[m]]
+    if both:
+        return [min(both, key=lambda m: (abs(2 * m - h), m))]
+    cuts, run = [], A[0].copy()
+    for e in range(1, h):
+        nxt = np.maximum(run, A[e])
+        if (np.sort(nxt) >= p).all():
+            cuts.append(e)
+            run = A[e].copy()
+        else:
+            run = nxt
+    return cuts or [h // 2]
 
 
 def score_grid(pts: dict[int, np.ndarray]) -> float | None:
@@ -375,7 +406,7 @@ def solve(prob: Problem, picks: list[int], stages: list[list[int]], slack: float
 def solve_fluid(prob: Problem, picks: list[int], stages: list[list[int]], slack: float = 0.0,
                 time_limit: float | None = None, max_roster: int = ROUNDS,
                 hints: list[list[int]] | None = None, exact_fill: bool = False,
-                lp_bounds: bool = True) -> Solution:
+                lp_bounds: bool = True, smart_split: bool = True) -> Solution:
     """Best day to draft on, exactly: best-first search over blocks of consecutive days.
 
     Every heap entry carries a lexicographic upper bound for its block (stages not bounded yet
@@ -386,7 +417,9 @@ def solve_fluid(prob: Problem, picks: list[int], stages: list[list[int]], slack:
     A block is only solved as a MILP once its LP bound is the best open bound, so blocks whose LP
     bound is below the answer are never solved as MILPs. The incumbent is the best team seen that
     is legal on some real day (hints included); the search ends when the best open bound is no
-    better than the incumbent. lp_bounds=False skips the LP step (the published search)."""
+    better than the incumbent. A block whose team is legal on none of its days is cut where that
+    team becomes illegal in every part (split_block), so no part can return it again.
+    lp_bounds=False, smart_split=False: the published search (LP step skipped, halves)."""
     t0 = time.time()
     model = Model(prob, picks, stages, max_roster, exact_fill=exact_fill)
     avail = availability(prob.adp, slack)
@@ -451,8 +484,10 @@ def solve_fluid(prob: Problem, picks: list[int], stages: list[list[int]], slack:
         elif not len(legal_days(avail[lo:hi], roster, picks)):
             if hi - lo == 1:
                 raise RuntimeError(f"day {lo}: solver roster is not legal on its own day (bug)")
-            mid = (lo + hi) // 2
-            for a, b in ((lo, mid), (mid, hi)):   # halves keep the parent's bound until popped
+            cuts = [lo + c for c in split_block(avail[lo:hi], roster, picks)] if smart_split \
+                else [(lo + hi) // 2]
+            edges = [lo] + cuts + [hi]
+            for a, b in zip(edges, edges[1:]):     # parts keep the parent's bound until popped
                 push("new", a, b, vals, lp_exact=lp_exact)
         elif len(vals) < S:
             next_stage(lo, hi, vals, lp_exact)

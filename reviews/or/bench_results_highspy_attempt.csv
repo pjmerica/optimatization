@@ -1,0 +1,4 @@
+case,variant,seconds,milps,values,published,values_match,roster_match,day,published_day,certified,method,stamp
+2025:fluid:strict:season:4,old,131.21,25,[2795.88],[2795.88],True,True,2025-05-29,2025-05-31,,v0,11:14:08
+2025:fluid:strict:season:4,new,218.53,25,[2795.88],[2795.88],True,True,2025-05-31,2025-05-31,True,fast,11:17:47
+2025:fluid:strict:season:4,new_hints,194.49,25,[2795.88],[2795.88],True,True,2025-05-31,2025-05-31,True,fast,11:21:01

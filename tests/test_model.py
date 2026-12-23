@@ -252,8 +252,8 @@ def test_hints_never_change_the_answer(seed):
 
 @pytest.mark.parametrize("seed", range(8))
 def test_fluid_with_and_without_lp_bounds_agree(seed):
-    """The LP-bounded search and the published one (lp_bounds=False) give the same values, and
-    both match brute force, with ADP drifting over many days."""
+    """The new search (LP bounds, smart splits), each change alone, and the published one give
+    the same values and match brute force, with ADP drifting over many days."""
     from bbteams.model import solve_fluid
     rng = random.Random(1500 + seed)
     n, D = 10, 12
@@ -266,10 +266,11 @@ def test_fluid_with_and_without_lp_bounds_agree(seed):
     stages = [[3], [1, 2]] if seed % 3 else [[1, 2, 3]]
     key, _ = brute_best(prob, picks, stages, 0.0, 4)
     a = solve(prob, picks, stages, max_roster=4)
-    b = solve_fluid(prob, picks, stages, max_roster=4, lp_bounds=False)
-    if seed % 2 == 0:                  # no negative scores: the fast model is exact on its own
-        assert tuple(b.stage_values) == pytest.approx(key, abs=1e-3)
     assert tuple(a.stage_values) == pytest.approx(key, abs=1e-3)
+    ex = seed % 2 == 1                 # negative scores: call the exact model directly
+    for lp, split in ((False, False), (True, False), (False, True), (True, True)):
+        b = solve_fluid(prob, picks, stages, max_roster=4, lp_bounds=lp, smart_split=split, exact_fill=ex)
+        assert tuple(b.stage_values) == pytest.approx(key, abs=1e-3)
 
 
 def test_fluid_search_refuses_a_time_limited_block(monkeypatch):
@@ -312,3 +313,26 @@ def test_every_score_is_a_multiple_of_002():
     df["fumble_recovery_tds"] = rng.integers(0, 2, 2000)
     pts = underdog_points(df)
     assert score_grid({1: pts.to_numpy()}) == 0.02
+
+
+def test_split_block_cuts_off_the_team():
+    """Every part of a split block must make the block's team illegal on the part's best ADP,
+    and the parts must cover the block."""
+    from bbteams.model import availability, legal_days, legal_on, split_block
+    rng = np.random.default_rng(8)
+    found = 0
+    for _ in range(3000):
+        h, n = int(rng.integers(2, 9)), 6
+        adp = rng.uniform(1, 40, size=(h, n)) * (rng.random((h, n)) > 0.15)
+        av = availability(adp, 0.0)
+        picks = sorted(rng.choice(np.arange(1, 40), 4, replace=False).tolist())
+        R = sorted(rng.choice(n, int(rng.integers(1, 5)), replace=False).tolist())
+        if len(legal_days(av, R, picks)) or not legal_on(av.max(axis=0), R, picks):
+            continue
+        found += 1
+        cuts = split_block(av, R, picks)
+        edges = [0] + cuts + [h]
+        assert all(a < b for a, b in zip(edges, edges[1:]))
+        for a, b in zip(edges, edges[1:]):
+            assert not legal_on(av[a:b].max(axis=0), R, picks)
+    assert found > 50

@@ -14,9 +14,9 @@ Formulation B shares nothing with bbteams/model.py except the input data:
     variable integer, tolerances 1e-9, for fluid ADP (and for final with --solver highs).
 Lexicographic stages are solved in order with the earlier stages fixed at their exact optimum.
 
-Fluid ADP: every draft day is solved on its own (no block search). A day is first asked whether it
-can reach the published stage-1 value at all; only days that can are solved in full. The published
-answer must then be the best day's answer, and some day must reach it.
+Fluid ADP: every draft day is solved on its own (no block search). A day whose LP relaxation
+(of formulation B) is below the published stage-1 value cannot beat it and is skipped; every
+other day is solved as a MILP. The published answer must then be the best day's answer.
 
   py reviews/or/verify.py --cases 2021:final:strict:week17:1 ... [--solver cpsat|highs]
   py reviews/or/verify.py --sample          # the stratified sample in SAMPLE below
@@ -234,27 +234,36 @@ class FormBHighs:
         self.a_idx = np.array(list(self.a.values()), dtype=np.int32)
         self.a_key = list(self.a.keys())
 
-    def solve_day(self, d, cut1=None):
+    def solve_day(self, d, screen=None):
+        """Lexicographic optimum on day d (integer values, x50). With screen (a stage-1 value), the
+        day is first bounded by its LP relaxation and skipped (None) if it cannot reach screen."""
         h, hs = self.h, self.hs
         ub = np.array([1.0 if self.ok[d, j, i] else 0.0 for j, i in self.a_key])
         h.changeColsBounds(len(self.a_idx), self.a_idx, np.zeros(len(ub)), ub)
         base_rows = h.getNumRow()
         nz = [np.flatnonzero(c) for c in self.stage_vec]
-        if cut1 is not None:
-            h.addRow(cut1 - 0.5, hs.kHighsInf, len(nz[0]), nz[0].astype(np.int32), self.stage_vec[0][nz[0]])
         vals, sol = [], None
         try:
+            if screen is not None:
+                h.changeColsCost(self.n, np.arange(self.n, dtype=np.int32), self.stage_vec[0])
+                h.setOptionValue("solve_relaxation", True)
+                h.run()
+                h.setOptionValue("solve_relaxation", False)
+                if h.getModelStatus() != hs.HighsModelStatus.kOptimal:
+                    raise RuntimeError("LP relaxation failed")
+                if h.getInfo().objective_function_value < screen - 0.5:
+                    return None, None
             for k, c in enumerate(self.stage_vec):
                 h.changeColsCost(self.n, np.arange(self.n, dtype=np.int32), c)
                 h.run()
                 st = h.getModelStatus()
-                if st == hs.HighsModelStatus.kInfeasible:
-                    return None, None
                 if st != hs.HighsModelStatus.kOptimal:
                     raise RuntimeError(f"HiGHS stage {k}: {h.modelStatusToString(st)}")
                 sol = np.array(h.getSolution().col_value)
                 v = int(round(float(c @ sol)))
                 vals.append(v)
+                if screen is not None and k == 0 and v < screen:
+                    break                      # this day cannot reach the published stage 1
                 h.addRow(v - 0.5, hs.kHighsInf, len(nz[k]), nz[k].astype(np.int32), c[nz[k]])
         finally:
             extra = h.getNumRow() - base_rows
@@ -287,8 +296,8 @@ def verify(season, mode, rule, obj, slot, solver="cpsat", cache={}):
     else:
         fb = FormBHighs(prob, Q, prob.adp, picks, slack, stages)
         for d in range(D):
-            # several days: a day is solved in full only if it can reach the published stage 1
-            vals, _ = fb.solve_day(d, cut1=None if D == 1 else target[0])
+            # several days: days whose LP bound reaches the published stage 1 are solved as MILPs
+            vals, _ = fb.solve_day(d, screen=None if D == 1 else target[0])
             if vals is None:
                 continue
             reach += 1
@@ -299,7 +308,7 @@ def verify(season, mode, rule, obj, slot, solver="cpsat", cache={}):
         solver = "highs-B"
     pub_day = prob.days.index(pub["draft_day"])
     return {"case": f"{season}:{mode}:{rule}:{obj}:{slot}", "solver": solver, "published": target,
-            "independent": best, "match": best == target, "days": D, "days_reaching_stage1": reach,
+            "independent": best, "match": best == target, "days": D, "days_solved_as_milp": reach,
             "best_days": [prob.days[d] for d in best_days][:5],
             "published_day_is_a_best_day": pub_day in best_days, "seconds": round(time.time() - t0, 1)}
 

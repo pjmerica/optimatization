@@ -30,6 +30,10 @@ SETS = {
                    "2021:fluid:strict:season:1", "2020:fluid:strict:season:7",
                    "2021:fluid:strict:week17:1", "2023:fluid:fall1:weeks15_17:6", "2025:fluid:strict:week17:5",
                    "2022:fluid:fall1:week17:10"],
+    "job_a": ["2021:fluid:strict:week17:1", "2023:fluid:fall1:weeks15_17:6", "2025:fluid:strict:week17:5",
+              "2022:fluid:fall1:week17:10", "2021:final:strict:week17:1", "2016:final:strict:season:10",
+              "2023:final:strict:weeks15_17:3", "2010:final:fall1:season:2",
+              "2021:fluid:strict:season:1", "2025:fluid:strict:season:4"],
     "final": ["2010:final:fall1:season:2", "2009:final:fall1:season:11", "2016:final:strict:season:10",
               "2025:final:strict:season:4", "2020:final:fall1:season:6", "2021:final:strict:week17:1",
               "2015:final:fall1:week17:7", "2023:final:strict:weeks15_17:3", "2018:final:strict:weeks15_17:9",
@@ -89,7 +93,7 @@ def main():
                     sol = old.solve(prob, picks, stages, slack=slack)
                     cert, meth = "", "v0"
                 else:
-                    hints = hints_for(prob, season, mode, rule, obj, slot) if v == "new_hints" else None
+                    hints = hints_for(prob, season, mode, rule, obj, slot) if "hints" in v else None
                     sol = new.solve(prob, picks, stages, slack=slack, hints=hints)
                     cert, meth = sol.certified, sol.method
                 sec = time.time() - t
