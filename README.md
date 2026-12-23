@@ -181,11 +181,25 @@ HiGHS (`bbteams/model.py`):
   can hold one player with ADP under 24, three under 48, and so on.
 - **Lineups.** Each week's best lineup is part of the model, so depth for byes and injuries is valued.
 - **Tiebreaks** are solved in order: the first target is held at its best while the next is maximised.
-- **Fluid ADP** asks for the best single draft day. The search solves blocks of consecutive days
-  with every player's best ADP in the block (an upper bound), and splits a block only when its
-  roster is not legal on any one real day. One-day blocks are exact, so the answer is exact.
+- **Negative scores.** The model may leave a slot empty rather than start a negative score, which
+  can only make a team look better than Underdog scores it (Underdog fills every slot it can). So
+  every answer is re-scored with Underdog's rule; if the two agree in every stage, no other team
+  can beat it (`"certified": true` in the result file). Otherwise the case is solved again with an
+  exact model that forces the starters (`"lineup_model": "exact"`). All published cases certify.
+- **Fluid ADP** asks for the best single draft day. The search works on blocks of consecutive days,
+  each solved with every player's best ADP in the block (an upper bound for every day in it). A
+  block is first bounded by its LP relaxation and solved as a MILP only when that bound is the best
+  open one; any team legal on a real day becomes the incumbent, and blocks that cannot beat it are
+  dropped. A block whose team is legal on none of its days is cut where that team becomes illegal
+  in every part. The reported day is the latest day the team is legal on, or, on a re-run that
+  finds the same team, the day reported before.
+- **Ties.** Every score is a multiple of 0.02 points, so stage values are compared on that grid.
+  When two teams or days tie on every stage, which one is reported is the solver's choice; a re-run
+  keeps the earlier one.
 - Every answer is re-checked with a plain lineup scorer and pick-by-pick legality check
   (`bbteams/lineup.py`); the tests compare the solver with brute force on small random problems.
+  `reviews/OR_REVIEW.md` (2026-12-23) audits each step and re-solved 27 sampled cases with a
+  different formulation and HiGHS version, day by day for fluid ADP: all match.
 
 ## Running it
 
@@ -203,15 +217,19 @@ py -m pytest                                           # tests
   match in `data/aliases.csv` (season may be blank; player_id `none` = the name matches nobody)
   and re-run `get_data.py` for that season.
 - `run.py` options: `--seasons`, `--modes final fluid`, `--rules strict fall1`, `--slots`,
-  `--objectives week17 weeks15_17 season`, `--workers`, `--redo`. It skips a season until nflverse
-  has every team's week 17 (the cached stats file of an unfinished season is re-downloaded when it
-  is 12 hours old).
+  `--objectives week17 weeks15_17 season`, `--workers`, `--redo`, `--out DIR` (write to DIR instead
+  of `results/`, for a test run), `--no-hints`. Fluid cases start from the case's earlier answer
+  and from teams already found for related cases, so a re-run keeps the earlier team and day among
+  exact ties; `--no-hints` ignores earlier results. Neither changes a stage value. It skips a
+  season until nflverse has every team's week 17 (the cached stats file of an unfinished season is
+  re-downloaded when it is 12 hours old).
 - 2026: the ADP is already in `data/processed/adp/ud_2026_daily.parquet`. After week 17:
   `py scripts/get_data.py --seasons 2026`, check its `review.csv`, then
   `py scripts/run.py --seasons 2026 --workers 4`, `report.py`, `site.py`. To rebuild the ADP from
   the raw files: `py scripts/gather_ud_exports.py --season 2026 --sheet <ud_adp_history.csv> <folders>`.
-- Timing (2021, one core): final ADP 1.5-4 s a case; fluid 2-4 s for week 17 and weeks 15-17,
-  about 80 s for the full season. Whole run: about 5 hours on one core.
+- Timing (one core): final ADP a median 1.2 s a case (at most 18 s); fluid 1-4 s for week 17 and
+  weeks 15-17. The published full-season fluid cases took a median 23 s (at most 209 s); the
+  current search takes about half that on the slowest ones. Whole run: about 1.5-2 hours.
 - Memory: both scripts limit numpy's BLAS to one thread. With its default (a buffer per core) each
   process committed about 530 MB on an 8-core machine and a 6-worker run ran the PC out of memory;
   now it is about 80 MB a process before data, 150-250 MB while solving. The reduce step reads

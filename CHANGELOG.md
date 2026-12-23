@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-12-23: solver review (no published stage value changes)
+
+Full write-up: `reviews/OR_REVIEW.md`.
+
+- **Every published answer is optimal under Underdog's lineup rule.** All 1,728 result files are
+  optimal with zero gap, and the plain re-check scores every one exactly as the solver did; 27
+  sampled cases were re-solved with a different formulation (players assigned to picks, lineups
+  that fill every slot), HiGHS 1.13 and, for fluid ADP, day by day: all match.
+- **Fixed, none of which changed a published answer:**
+  - The model could leave a slot empty rather than start a negative score, while Underdog starts
+    him, so on some inputs it could pick the wrong team (a two-player example is now a test). Every
+    answer is now certified against Underdog's rule, with an exact model as the fallback.
+    `run.py` used to accept a re-check below the solver's value.
+  - The fluid search compared floating-point stage values from different solves; values are now
+    re-scored and snapped to the 0.02-point grid.
+  - A fluid run with `--time-limit` could return a non-optimal answer labelled optimal; it now
+    stops with an error.
+- **Fluid search about twice as fast on full-season targets** (8 slowest cases: 813 s to 385 s):
+  LP bounds before each block's MILP, an incumbent, and blocks cut where their team stops being
+  legal. Final-ADP cases are unchanged: the time is in HiGHS's root cuts, and nothing tried
+  (HiGHS 1.13, cutoffs, MIP starts, dominance, CP-SAT) beat it.
+- At exact ties the reported team and day are the solver's choice, and the published code does not
+  always repeat its own choice. `run.py` now keeps the earlier team and day on a re-run
+  (`--no-hints` turns this off); new options `--out` and `--no-hints`; result files get
+  `certified`, `lineup_model` and `milps`. No re-run is needed.
+
 ## 2026-12-23: the page rebuilt; tied best slots
 
 - **New page** (`docs/index.html`, `docs/app.js`; `reviews/UI_REVIEW.md`): Team, All seasons,
