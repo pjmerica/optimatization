@@ -9,14 +9,16 @@ Formulation B shares nothing with bbteams/model.py except the input data:
     each position = min(slots, players of that position on the roster), FLEX = min(1, spare
     RB/WR/TE) (bbteams/model.py leaves slots empty rather than start a negative score);
   - integer objective: points x 50 (every score is a multiple of 0.02; checked on load);
-  - solver: OR-Tools CP-SAT with one worker (exact integer arithmetic) for final ADP; HiGHS 1.13
-    (highspy, not scipy's 1.8 that the published solver used) on the same formulation, every
-    variable integer, tolerances 1e-9, for fluid ADP (and for final with --solver highs).
+  - solver: HiGHS 1.13 (highspy, not scipy's 1.8 that the published solver used) on formulation
+    B, every variable integer, tolerances 1e-9; or, for final ADP with --solver cpsat, OR-Tools
+    CP-SAT with one worker (exact integer arithmetic; slow: over 8 minutes on one week-17 case
+    with default settings).
 Lexicographic stages are solved in order with the earlier stages fixed at their exact optimum.
 
-Fluid ADP: every draft day is solved on its own (no block search). A day whose LP relaxation
-(of formulation B) is below the published stage-1 value cannot beat it and is skipped; every
-other day is solved as a MILP. The published answer must then be the best day's answer.
+Fluid ADP: every draft day is solved on its own (no block search). Stage by stage, a day whose
+LP relaxation (of formulation B) or MILP value falls below the published value cannot match or
+beat the published team and is dropped; a day that beats it would be solved out and reported.
+The published values must then be the best over all days, reached on the published day.
 
   py reviews/or/verify.py --cases 2021:final:strict:week17:1 ... [--solver cpsat|highs]
   py reviews/or/verify.py --sample          # the stratified sample in SAMPLE below
@@ -60,7 +62,7 @@ class Case:
         self.weeks = sorted({w for st in stages for w in st})
 
     # ---------------------------------------------------------------- CP-SAT
-    def solve_cpsat(self, cut1=None, time_limit=600.0):
+    def solve_cpsat(self, cut1=None, time_limit=300.0):
         from ortools.sat.python import cp_model
         m = cp_model.CpModel()
         a = {(j, i): m.NewBoolVar("") for j in self.J for i in self.allowed[j]}
@@ -112,6 +114,7 @@ class Case:
             m.Add(stage_expr[0] >= cut1)
         solver = cp_model.CpSolver()
         solver.parameters.num_workers = 1
+        solver.parameters.linearization_level = 2      # LP relaxation with cuts at every node
         solver.parameters.max_time_in_seconds = time_limit
         vals = []
         for k, e in enumerate(stage_expr):
@@ -234,36 +237,46 @@ class FormBHighs:
         self.a_idx = np.array(list(self.a.values()), dtype=np.int32)
         self.a_key = list(self.a.keys())
 
+    def run(self, limit=600.0):
+        """h.run() with a time limit of `limit` seconds for this call (HiGHS's time_limit counts
+        the instance's total run time, so it is moved forward before every call)."""
+        self.h.setOptionValue("time_limit", self.h.getRunTime() + limit)
+        self.h.run()
+
     def solve_day(self, d, screen=None):
-        """Lexicographic optimum on day d (integer values, x50). With screen (a stage-1 value), the
-        day is first bounded by its LP relaxation and skipped (None) if it cannot reach screen."""
+        """Lexicographic optimum on day d (integer values, x50). With screen (the published stage
+        values), each stage is first bounded by its LP relaxation, and the day is dropped as soon
+        as it falls lexicographically below screen (it cannot be the best day then). A dropped day
+        returns its values so far, which compare below screen."""
         h, hs = self.h, self.hs
         ub = np.array([1.0 if self.ok[d, j, i] else 0.0 for j, i in self.a_key])
         h.changeColsBounds(len(self.a_idx), self.a_idx, np.zeros(len(ub)), ub)
         base_rows = h.getNumRow()
         nz = [np.flatnonzero(c) for c in self.stage_vec]
-        vals, sol = [], None
+        vals, sol, self.milps = [], None, 0
         try:
-            if screen is not None:
-                h.changeColsCost(self.n, np.arange(self.n, dtype=np.int32), self.stage_vec[0])
-                h.setOptionValue("solve_relaxation", True)
-                h.run()
-                h.setOptionValue("solve_relaxation", False)
-                if h.getModelStatus() != hs.HighsModelStatus.kOptimal:
-                    raise RuntimeError("LP relaxation failed")
-                if h.getInfo().objective_function_value < screen - 0.5:
-                    return None, None
             for k, c in enumerate(self.stage_vec):
                 h.changeColsCost(self.n, np.arange(self.n, dtype=np.int32), c)
-                h.run()
+                if screen is not None:
+                    h.setOptionValue("solve_relaxation", True)
+                    self.run()
+                    h.setOptionValue("solve_relaxation", False)
+                    if h.getModelStatus() != hs.HighsModelStatus.kOptimal:
+                        raise RuntimeError("LP relaxation failed")
+                    if h.getInfo().objective_function_value < screen[k] - 0.5:
+                        return vals + [None], None     # below screen at stage k
+                self.run()
+                self.milps += 1
                 st = h.getModelStatus()
                 if st != hs.HighsModelStatus.kOptimal:
                     raise RuntimeError(f"HiGHS stage {k}: {h.modelStatusToString(st)}")
                 sol = np.array(h.getSolution().col_value)
                 v = int(round(float(c @ sol)))
                 vals.append(v)
-                if screen is not None and k == 0 and v < screen:
-                    break                      # this day cannot reach the published stage 1
+                if screen is not None and v < screen[k]:
+                    return vals, None                  # below screen at stage k
+                if screen is not None and v > screen[k]:
+                    screen = None                      # above the published team: solve it out
                 h.addRow(v - 0.5, hs.kHighsInf, len(nz[k]), nz[k].astype(np.int32), c[nz[k]])
         finally:
             extra = h.getNumRow() - base_rows
@@ -295,16 +308,20 @@ def verify(season, mode, rule, obj, slot, solver="cpsat", cache={}):
         reach = 1
     else:
         fb = FormBHighs(prob, Q, prob.adp, picks, slack, stages)
+        best = None
         for d in range(D):
-            # several days: days whose LP bound reaches the published stage 1 are solved as MILPs
-            vals, _ = fb.solve_day(d, screen=None if D == 1 else target[0])
-            if vals is None:
+            # every day is screened against the published values; a day that falls below them at
+            # any stage is dropped, a day that reaches them (or beats them) is solved out
+            vals, ros = fb.solve_day(d, screen=None if D == 1 else target)
+            reach += fb.milps > 0
+            if ros is None:                            # below the published values
                 continue
-            reach += 1
             if best is None or vals > best:
                 best, best_days = vals, [d]
             elif vals == best:
                 best_days.append(d)
+        if best is None:
+            best = "every day below the published values"
         solver = "highs-B"
     pub_day = prob.days.index(pub["draft_day"])
     return {"case": f"{season}:{mode}:{rule}:{obj}:{slot}", "solver": solver, "published": target,
@@ -333,7 +350,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cases", nargs="*", default=[])
     ap.add_argument("--sample", action="store_true")
-    ap.add_argument("--solver", default="cpsat", choices=["cpsat", "highs"])
+    ap.add_argument("--solver", default="highs", choices=["cpsat", "highs"])
     ap.add_argument("--out", default=str(Path(__file__).resolve().parent / "verify_log.jsonl"))
     ap.add_argument("--budget", type=float, default=1e9, help="start no new case after this many seconds")
     a = ap.parse_args()
@@ -351,9 +368,12 @@ def main():
             if time.time() - t0 > a.budget:
                 print("budget used; stopping", flush=True)
                 break
-            r = verify(int(s), mode, rule, obj, int(slot), a.solver)
+            try:
+                r = verify(int(s), mode, rule, obj, int(slot), a.solver)
+            except RuntimeError as e:                  # a time limit: recorded, not a match
+                r = {"case": c, "solver": solver if solver != "highs" else "highs-B", "error": str(e)}
             print(json.dumps(r), flush=True)
-            f.write(json.dumps(r) + "\n")
+            f.write(json.dumps(r) + "\n"); f.flush()
 
 
 if __name__ == "__main__":
