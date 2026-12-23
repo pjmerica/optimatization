@@ -115,11 +115,10 @@ def boards():
     """Does a day's displayed ADP mix two of Underdog's boards? From the per-file ADP counts
     (date, player, displayed ADP, picks), kept from the reduce step (copied to data/raw/parts/)."""
     rows = []
-    for f in sorted((RAW / "parts").glob("*.parquet")):
-        if f.stem.endswith("_picks"):
-            continue
-        y = int(f.name[:4])
-        a = pd.read_parquet(f).dropna(subset=["adp"])
+    files = [f for f in sorted((RAW / "parts").glob("*.parquet")) if not f.stem.endswith("_picks")]
+    for y in sorted({int(f.name[:4]) for f in files}):
+        a = pd.concat(pd.read_parquet(f) for f in files if int(f.name[:4]) == y).dropna(subset=["adp"])
+        a = a.groupby(["date", *av.KEYS, "adp"], as_index=False).n.sum()
         adp_days = pd.read_parquet(PROC / f"season_{y}" / "adp_days.parquet").index
         for day in [adp_days[-1]] + list(adp_days[-8:-1]):
             g = a[a.date == day]
@@ -348,6 +347,7 @@ def players_freq():
 # --- near-optimal structure ---------------------------------------------------------------------------
 
 def concentration(objectives: str = "week17,weeks15_17,season", max_enum: int = 30, rel: float = 0.01):
+    max_enum = int(max_enum)
     """For the headline cases (final ADP, strict, best slot): (1) distinct starting groups within 1%
     of the optimum, enumerated with no-good cuts; (2) the cost of losing each player (re-solve without him)."""
     from bbteams.build import load_problem
@@ -408,7 +408,7 @@ def concentration(objectives: str = "week17,weeks15_17,season", max_enum: int = 
     save(rg, f"pick_value_{tag}.csv")
 
 
-def frontier(objectives: str = "week17,season", seasons=(2024, 2025), n_sims=4000):
+def frontier(objectives: str = "week17,season", time_limit: float = 300, seasons=(2024, 2025), n_sims=4000):
     """Chance-constrained prototype (bbteams.chance): best points for a plan that works with chance
     >= tau (independence), for the best slot of the published final strict team."""
     from bbteams.build import load_problem
@@ -431,7 +431,7 @@ def frontier(objectives: str = "week17,season", seasons=(2024, 2025), n_sims=400
             weeks = TARGET[obj]
             for lt in taus:
                 t = time.time()
-                out = solve_chance(prob, picks, weeks, Sr, lt)
+                out = solve_chance(prob, picks, weeks, Sr, lt, time_limit=float(time_limit))
                 if out is None:
                     rows.append({"season": y, "objective": obj, "slot": slot, "log10_tau": lt, "value": None})
                     continue
@@ -523,6 +523,32 @@ def parametric():
     save(d, "pick_spread.csv")
 
 
+def late():
+    """Where the published teams' points come from: players outside the ADP list (FFC years: on a
+    week-1 roster but not in FFC's mock drafts, "undrafted") and players with ADP over 160 (BBM years),
+    final ADP, strict, best slot of each season and target."""
+    s = pd.read_csv(RESULTS / "summary.csv")
+    rows = []
+    for (y, obj), g in s[(s.adp_mode == "final") & (s.rule == "strict")].groupby(["season", "objective"]):
+        top = g.sort_values(["target", "slot"], ascending=[False, True]).iloc[0]
+        r = json.loads((RESULTS / str(y) / "final_strict" / f"{obj}_slot{int(top.slot):02d}.json").read_text())
+        weeks = TARGET[obj]
+        tot = un = late_ = 0.0
+        n_un = n_late = 0
+        for e in r["roster"]:
+            pts = sum(e["points"][str(w)] for w in weeks if w in e["started"])
+            tot += pts
+            if e["adp"] is None:
+                un += pts; n_un += pts > 0
+            elif e["adp"] > 160:
+                late_ += pts; n_late += pts > 0
+        rows.append({"season": y, "source": r["adp_source"], "objective": obj, "slot": int(top.slot), "target": tot,
+                     "started_pts_unlisted": un, "unlisted_starters": n_un,
+                     "started_pts_adp_over_160": late_, "adp_over_160_starters": n_late,
+                     "share_unlisted_or_over_160": (un + late_) / tot if tot else np.nan})
+    save(pd.DataFrame(rows), "late_picks.csv")
+
+
 # --- summary tables for the review ------------------------------------------------------------------
 
 def _md(df: pd.DataFrame, floatfmt: str = "{:.2f}") -> str:
@@ -565,7 +591,7 @@ def tables():
     gl = lag.groupby("mover", observed=True).agg(players=("gap", "size"), mean_pick_minus_displayed_ADP=("gap", "median"),
                                                  mean_trend=("trend", "median")).reset_index()
     sec("Where players really went vs the ADP Underdog displayed (final window), by last week's move", gl)
-    corr = lag.groupby("season").apply(lambda d: d.gap.corr(d.trend), include_groups=False)
+    corr = lag.groupby("season").apply(lambda d: d.gap.corr(d.trend, method="spearman"), include_groups=False)
     md.append("Correlation of (mean pick - displayed ADP) with the week's ADP move, by season: "
               + ", ".join(f"{y} {v:.2f}" for y, v in corr.items()) + "\n")
     fin = []
@@ -581,11 +607,18 @@ def tables():
     b = pd.read_csv(OUT / "boards.csv")
     sec("Displayed ADP within one day (final day and the 7 before)", b[b.final_day].drop(columns="final_day"))
     sec("Draft counts", pd.read_csv(OUT / "drafts.csv"), "{:.0f}")
+    if (OUT / "late_picks.csv").exists():
+        lp = pd.read_csv(OUT / "late_picks.csv")
+        lp["era"] = np.where(lp.season <= 2019, "FFC 2008-2019", np.where(lp.season == 2020, "2020", "BBM 2021-2025"))
+        sec("Share of the best team's started points from unlisted (FFC) or ADP 160+ players, final strict",
+            lp.groupby(["era", "objective"]).agg(teams=("season", "size"), mean_share=("share_unlisted_or_over_160", "mean"),
+                                                 mean_unlisted_starters=("unlisted_starters", "mean"),
+                                                 mean_over_160_starters=("adp_over_160_starters", "mean")).reset_index())
     if (OUT / "parametric.csv").exists():
         sec("Parametric availability (normal pick spread fitted on ADP) vs empirical cutoffs", pd.read_csv(OUT / "parametric.csv"))
     sec("Simulator check: simulated vs empirical availability", pd.read_csv(OUT / "simcal.csv"), "{:.3f}")
     def one_in(p):
-        if p <= 0:
+        if p <= 1e-250:                        # a pick with S = 0 (clamped in the product)
             return "0"
         if p >= 0.5:
             return f"{p:.0%}"
@@ -609,13 +642,18 @@ def tables():
             sec(f"How lucky: the best-slot team, {obj} (simulated chance the whole team could be drafted)",
                 b[["season", "setting", "slot", "target", "chance", "product", "picks_S_below_50", "picks_never_there",
                    "min_S", "min_S_player", "window_drafts"]])
+        # a team with a pick no window draft ever left open has no measurable chance: count it as 0
+        # (the simulator's smooth hazards would give it a small artificial value)
+        L["p_emp"] = np.where(L.picks_never_there > 0, 0.0, L.sim_p)
         agg = L.groupby(["setting", "objective"]).agg(
-            teams=("sim_p", "size"), median_chance=("sim_p", "median"),
-            share_below_1_in_100=("sim_p", lambda x: (x < 0.01).mean()),
-            share_below_1_in_10000=("sim_p", lambda x: (x < 1e-4).mean()),
+            teams=("p_emp", "size"), median_chance=("p_emp", "median"),
+            p10_chance=("p_emp", lambda x: x.quantile(0.1)), worst_chance=("p_emp", "min"),
+            share_below_1_in_100=("p_emp", lambda x: (x < 0.01).mean()),
+            share_below_1_in_10000=("p_emp", lambda x: (x < 1e-4).mean()),
             share_with_a_pick_never_there=("picks_never_there", lambda x: (x > 0).mean()),
             median_picks_S_below_50=("picks_S_below_50", "median")).reset_index()
-        agg["median_chance"] = agg.median_chance.map(one_in)
+        for c in ["median_chance", "p10_chance", "worst_chance"]:
+            agg[c] = agg[c].map(one_in)
         sec("How lucky, all slots and seasons 2021-2025", agg, "{:.2f}")
         cal = L[["log10_product_best_order", "sim_p", "picks_never_there"]].copy()
         cal = cal[(cal.sim_p > 0) & (cal.picks_never_there == 0)]
@@ -662,12 +700,12 @@ def tables():
     print("\n".join(md))
 
 
-PARTS = {"parametric": parametric, "tables": tables, "compare": compare, "frontier": frontier, "drafts": drafts, "calib": calib, "boards": boards, "simcal": simcal, "luck": luck, "finals": finals,
+PARTS = {"late": late, "parametric": parametric, "tables": tables, "compare": compare, "frontier": frontier, "drafts": drafts, "calib": calib, "boards": boards, "simcal": simcal, "luck": luck, "finals": finals,
          "slots": slots, "players": players_freq, "concentration": concentration}
 
 if __name__ == "__main__":
     for name in sys.argv[1:]:
         t = time.time()
-        part, _, arg = name.partition(":")
-        PARTS[part](arg) if arg else PARTS[part]()
+        part, *args = name.split(":")
+        PARTS[part](*args)
         print(f"[{name}] {time.time() - t:.0f}s", flush=True)
