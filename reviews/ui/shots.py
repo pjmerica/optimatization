@@ -13,7 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "reviews" / "ui"
-CHROME = os.environ.get("CHROME", r"C:/Program Files/Google/Chrome/Application/chrome.exe")
+# backslashes: started as "C:/Program Files/..." Chrome exited at once with no output and no screenshot
+CHROME = os.path.normpath(os.environ.get("CHROME", r"C:\Program Files\Google\Chrome\Application\chrome.exe"))
 PAGE = (ROOT / "docs" / "index.html").as_uri()
 
 # name, width, height, hash, dark
@@ -40,9 +41,12 @@ def main(names):
         if names and name not in names:
             continue
         png = OUT / f"{name}.png"
+        png.unlink(missing_ok=True)
         cmd = [CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={OUT / 'chrome'}",
-               f"--window-size={w},{h}", f"--screenshot={png}", "--virtual-time-budget=4000",
-               "--enable-logging=stderr", "--v=0", "--no-first-run", "--no-default-browser-check"]
+               f"--window-size={w},{h}", f"--screenshot={png}", "--enable-logging=stderr", "--v=0"]
+        # (--virtual-time-budget / --no-first-run made Chrome 14x exit at once without a screenshot here)
+        # the page follows the system theme: force one (Blink's preferred colour scheme: 0 dark, 1 light)
+        cmd.append(f"--blink-settings=preferredColorScheme={0 if dark else 1}")
         if dark:
             cmd.append("--force-dark-mode")
         try:

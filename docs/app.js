@@ -251,7 +251,7 @@
   }
   // pick minus ADP as a small diverging bar around zero
   function vsBar(d, scale) {
-    const w = 64, h = 10, mid = w / 2, len = Math.min(mid, Math.abs(d) / scale * mid);
+    const w = 52, h = 10, mid = w / 2, len = Math.min(mid, Math.abs(d) / scale * mid);
     const bar = d < 0 ? `<rect class="div-neg" x="${mid - len}" y="2" width="${len}" height="${h - 4}" rx="1.5"/>` :
       d > 0 ? `<rect class="div-pos" x="${mid}" y="2" width="${len}" height="${h - 4}" rx="1.5"/>` : "";
     return `<svg width="${w}" height="${h}" aria-hidden="true">${bar}<line class="div-mid" x1="${mid}" x2="${mid}" y1="0" y2="${h}"/></svg>`;
@@ -274,7 +274,7 @@
       dis[m.key] = ((SEASON(st.season) || {}).unavailable || {})[m.key] || `Not run for ${st.season} yet.`;
     out.push(`<div class="fgroup"><span class="flabel">${term("adp", "ADP")}</span>${seg({k: "adp", label: "ADP mode", g: "m_", reset}, M.modes, st.adp, dis)}</div>`);
     out.push(`<div class="fgroup"><span class="flabel">Rule</span>${seg({k: "rule", label: "Availability rule", g: "r_", reset}, M.rules, st.rule)}</div>`);
-    return `<div class="wrap filters" role="region" aria-label="Filters">${out.join("")}</div>`;
+    return `<div class="wrap"><div class="filters" role="region" aria-label="Filters">${out.join("")}</div></div>`;
   }
 
   // ---------------------------------------------------------------- view: one team
@@ -378,7 +378,7 @@
       return `<tr><th scope="row" class="sticky pl"><span class="pk">${pickLabel(x.pick)}</span> ${escH(x.name)} <span class="muted small">(${x.pick})</span></th>` +
         `<td class="l">${posChip(x.pos)}</td><td>${x.adp == null ? '<span class="muted">not in list</span>' : f1(x.adp)}</td>` +
         `<td>${d.vs == null ? "" : `<span class="vs">${vsBar(d.vs, scale)}<span class="n">${signed(d.vs, f1)}</span></span>`}</td>` +
-        (showTgt ? `<td><b>${f1(d.tgt)}</b></td>` : "") + `<td>${f1(d.tot)}</td><td>${d.starts}</td>${cells}</tr>`;
+        (showTgt ? `<td>${tgtW.some(w => on(x.mask, w)) ? `<b>${f1(d.tgt)}</b>` : '<span class="muted">-</span>'}</td>` : "") + `<td>${f1(d.tot)}</td><td>${d.starts}</td>${cells}</tr>`;
     }).join("");
     const wk = weekly(rows);
     const foot = `<tr><th scope="row" class="sticky l" colspan="1">Best-ball lineup</th><td></td><td></td><td></td>` +
@@ -420,7 +420,7 @@
         <span class="legend" style="margin:0">${["QB", "RB", "WR", "TE"].map(p => `<span>${posChip(p)}</span>`).join("")}<span>★ best slot</span></span></div>
       <p class="meta small">Each column is that slot's own best team for this target and setting, solved separately: they are not one draft,
         so a player can sit in several columns. Bold names were in the lineup in the target weeks (their points shown). Hover over a player to find him in the other columns; click a slot to open its team.</p>
-      <div class="scroll"><table class="board" id="board"><caption class="sr">Draft board: rows are rounds, columns are draft slots; each cell is the player that slot's best team took at that pick.</caption>
+      <div class="scroll"><table class="board" id="board"><caption class="sr">Draft board: rows are rounds, columns are draft slots; each cell is the player that slot's best team took at that pick.</caption><colgroup><col class="rd">${cols.map(() => "<col>").join("")}</colgroup>
       <thead>${head}</thead><tbody>${body}</tbody></table></div>
     </section>`;
   }
