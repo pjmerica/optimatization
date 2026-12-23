@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-23: method review (no published team changes)
+
+Owner: use several agents to improve the method and the page, and evaluate the algorithm with
+current data-science and operations-research methods. Full write-up: `reviews/METHOD_REVIEW.md`.
+
+- **How realistic each team is**, from the 840-3,997 real BBM drafts at the close of 2021-2025:
+  the chance each published team could really have been drafted from its slot
+  (`bbteams/availability.py`, a draft simulator that reproduces every player's real availability
+  within about 0.01; `reviews/data/luck.csv`). Final strict: median 1 in 4 (week 17), never below
+  1 in 75. +1 round: around 1 in 10^7, and 5-20% of its teams use a pick no real draft left open.
+  README: "+1 round" is now described as a ceiling, not a typical draft.
+- **Availability rules from the drafts:** p50 and p80 (a player can be taken while half / four in
+  five of the drafts still had him), solved for 2021-2025 final ADP into `results_alpha/`
+  (`scripts/run_alpha.py`; 360 cases, about 8 minutes). Not on the page.
+- **Chance-constrained prototype** (`bbteams/chance.py`): the best team whose whole draft plan works
+  with at least a given chance. 2024 full season: a 10% plan beats the strict team on points (+32)
+  and on chance (7.5% against 3%).
+- Sensitivity (slack 0-24, exact mean pick, the 2020 round method, FFC-style short lists), draft slot
+  tests (week 17: no slot effect; every season has tied best slots), near-optimal teams, the value
+  of each pick, and the real finalists against the optimum: all in the review.
+- Found: 2024's final ADP comes from Sep 3, after the last draft started on Aug 31 (README, Known
+  limits). Not changed: owner decision.
+- `scripts/method_review.py` rebuilds every table; `tests/test_availability.py` adds 11 tests.
+
 ## 2026-12-22 (late night): 2026 ADP on 131 of 136 days
 
 - **rosterOS-data added as a 2026 ADP source** (owner: look for old Underdog ADPs in best-ball data

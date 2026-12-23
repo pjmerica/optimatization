@@ -58,7 +58,7 @@ Weekly stats: nflverse `stats_player_week_{season}.csv`.
 
 | Seasons | Source | Final | Fluid | Who could be drafted |
 |---|---|---|---|---|
-| 2021-2025 (BBM II-VI) | Underdog's pick-by-pick releases: the ADP Underdog displayed (`projection_adp`) on every pick | ADP on the last full day of drafting | ADP on each day with 10+ drafts (May-Sept, ~130 days) | Drafted at least once in BBM. A player's ADP on a day is his ADP on the nearest day he was drafted, within 7 days; otherwise he was not in the pool that day |
+| 2021-2025 (BBM II-VI) | Underdog's pick-by-pick releases: the ADP Underdog displayed (`projection_adp`) on every pick, median per day | ADP on the last day with 10+ drafts' worth of picks (2024: Sep 3, see Known limits) | ADP on each day with 10+ drafts (May-Sept, ~130 days) | Drafted at least once in BBM. A player's ADP on a day is his ADP on the nearest day he was drafted, within 7 days; otherwise he was not in the pool that day |
 | 2020 (BBM I) | Underdog's BBM I release, which has only the **round** each player went in | ADP **estimated**: 12 x (average round - 1) + 6.5, from the drafts within 3 days; players only ever taken in round 18 get 216 (Underdog's own cap) | Same, per day (~56 days) | Drafted at least once in BBM I (James Robinson and Myles Gaskin never were) |
 | 2018-2019 | Fantasy Football Calculator half-PPR mock drafts, 12 teams | Their final ADP | - | FFC list, plus anyone on a 53-man roster or reserve list in his team's first game week, with ADP "undrafted" (available at any pick). Practice squads are left out: nflverse barely records them before ~2016, and no BBM II team ever drafted Cyril Grayson, a practice-squad player |
 | 2010-2017 | FFC **PPR** (no half-PPR before 2018) | as above | - | as above |
@@ -116,6 +116,41 @@ PPR, then standard; column `fill_from` in `data/processed/adp/ffc_{season}.parqu
 Seasons before 2021 had 16 games; "week 17" there is the last regular-season week (BBM I's final was
 week 16).
 
+## How realistic is each team?
+
+Checked against the real drafts in `reviews/METHOD_REVIEW.md` (2026-12-23). For 2021-2025,
+Underdog's pick-by-pick files show where every player went in every BBM draft. From the drafts at
+the close of drafting (840-3,997 a season), each published team gets the chance that it could really
+have been drafted from its slot, every player still on the board at his pick (simulated drafts that
+reproduce each player's real availability; `reviews/data/luck.csv`). Median over the 60 teams of
+each group:
+
+| Published teams, 2021-2025 | Week 17 | Weeks 15-17 | Season |
+|---|---|---|---|
+| Final ADP, strict | 1 in 4 | 1 in 4 | 1 in 11 |
+| Final ADP, +1 round | 1 in 10^7 | 1 in 10^6.6 | 1 in 10^9 |
+| Fluid ADP, strict | 1 in 28 | 1 in 9 | 1 in 45 |
+| Fluid ADP, +1 round | 1 in 10^11 | 1 in 10^10 | 1 in 10^12 |
+
+- **Strict ADP is realistic.** At his ADP a player was still on the board in 55-70% of drafts
+  (median by round), and no final strict team is below 1 in 75.
+- **+1 round is a ceiling, not a typical draft.** Twelve picks past his ADP a player from rounds 1-4
+  was still there in almost no drafts (median 0%), later rounds in 2-22%. 97-100% of the final
+  +1 round teams are below 1 in 100, and 5-20% use a player at a pick that no draft in the window
+  left open (2022 week 17, slot 3: Davante Adams, ADP 10.6, at pick 22; 0 of 1,783 drafts).
+- **Rules taken from the drafts.** "A player can be taken while at least half (p50) / four in five
+  (p80) of the drafts still had him" are solved for 2021-2025 final ADP in `results_alpha/` (not on
+  the page). p50 is about strict: +0.2 points at week 17 on average and the same best week-17 score
+  in every season. p80 costs 1.8 points at week 17 and 29 over the season; its teams come together
+  about half the time.
+- **Draft slot hardly matters for week 17.** In every season 2008-2025 two or more slots tie for the
+  best final-strict week-17 score (in 5 seasons all 12 do); the report names the lowest-numbered.
+  Weeks 15-17 do depend on the slot, but no slot wins consistently.
+- **The best team is one of several close ones:** 4-9 different week-17 starting groups within 1%
+  of the best, 30 or more for weeks 15-17.
+- **Real finalists** reached 72-89% of the strict week-17 best: the best real BBM final scored
+  201.8 / 161.7 / 195.6 / 201.7 / 187.9 in 2021-2025 against 246.2 / 223.2 / 220.2 / 227.8 / 220.7.
+
 ## How the search works
 
 Each case (season, ADP mode, rule, slot, target) is a mixed-integer program solved exactly with
@@ -167,7 +202,13 @@ every player's weekly points, the weeks each one started and the draft day (flui
 
 ## Known limits
 
-- ADP is an average: a real draft can go either way. The +1 round rule shows how much that matters.
+- ADP is an average: at his ADP a player was still there in 55-70% of real drafts, and a round
+  later almost never in rounds 1-4. "+1 round" is a ceiling, not a typical draft (see "How
+  realistic is each team?").
+- 2024 final ADP comes from Sep 3. The last BBM V draft started Aug 31, and the slow drafts still
+  finishing make Sep 1-3 count as draft days (8,172 picks on Sep 3). 18 players differ by more than
+  3 picks from the ADP shown in the last drafts; one is on published teams (Chuba Hubbard, on all 72
+  final 2024 teams: 141.7 against 144.9, the published value is the stricter one).
 - 2020 ADP is estimated from rounds (to within about half a round).
 - 2008-2019 ADP comes from FFC mock drafts (not best ball, PPR or standard before 2018), taken in
   the last day or two before the season. Their lists end around pick 160, so in rounds 14-18 every
