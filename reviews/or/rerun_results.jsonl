@@ -1,0 +1,8 @@
+{"case": "2025:fluid:fall1:season:9", "hints": true, "values_match": true, "team_match": true, "day": "2025-07-18", "published_day": "2025-07-18", "certified": true, "milps": 11, "seconds": 133.1}
+{"case": "2025:fluid:fall1:season:9", "hints": false, "values_match": true, "team_match": false, "day": "2025-05-31", "published_day": "2025-07-18", "certified": true, "milps": 11, "seconds": 135.0}
+{"case": "2020:fluid:strict:week17:8", "hints": true, "values_match": true, "team_match": true, "day": "2020-07-21", "published_day": "2020-07-21", "certified": true, "milps": 8, "seconds": 1.8}
+{"case": "2020:fluid:strict:week17:8", "hints": false, "values_match": true, "team_match": true, "day": "2020-08-10", "published_day": "2020-07-21", "certified": true, "milps": 8, "seconds": 2.0}
+{"case": "2021:fluid:strict:weeks15_17:3", "hints": true, "values_match": true, "team_match": true, "day": "2021-08-22", "published_day": "2021-08-22", "certified": true, "milps": 7, "seconds": 2.0}
+{"case": "2021:fluid:strict:weeks15_17:3", "hints": false, "values_match": true, "team_match": true, "day": "2021-09-03", "published_day": "2021-08-22", "certified": true, "milps": 7, "seconds": 2.1}
+{"case": "2025:fluid:strict:season:4", "hints": true, "values_match": true, "team_match": true, "day": "2025-05-31", "published_day": "2025-05-31", "certified": true, "milps": 11, "seconds": 139.3}
+{"case": "2025:fluid:strict:season:4", "hints": false, "values_match": true, "team_match": true, "day": "2025-05-31", "published_day": "2025-05-31", "certified": true, "milps": 11, "seconds": 104.8}

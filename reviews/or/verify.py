@@ -234,6 +234,18 @@ class FormBHighs:
         lp.sense_ = highspy.ObjSense.kMaximize
         h.passModel(lp)
         self.n, self.x = n, x
+        # a screened MILP stops as soon as its dual bound (an upper bound) is below the published
+        # value: the objective is integer, so the day's best is then at least 1 (0.02 points) short
+        self.cut, self.fired = None, None
+
+        def interrupt(e):
+            db = e.data_out.mip_dual_bound
+            if self.cut is not None and np.isfinite(db) and db < self.cut - 0.01:
+                self.fired = db                        # the bound that proved it
+                e.interrupt()
+            else:
+                e.interrupt(False)                     # HiGHS keeps the flag from the last run
+        h.cbMipInterrupt.subscribe(interrupt)
         self.a_idx = np.array(list(self.a.values()), dtype=np.int32)
         self.a_key = list(self.a.keys())
 
@@ -253,7 +265,7 @@ class FormBHighs:
         h.changeColsBounds(len(self.a_idx), self.a_idx, np.zeros(len(ub)), ub)
         base_rows = h.getNumRow()
         nz = [np.flatnonzero(c) for c in self.stage_vec]
-        vals, sol, self.milps = [], None, 0
+        vals, sol, self.milps, self.bound = [], None, 0, None
         try:
             for k, c in enumerate(self.stage_vec):
                 h.changeColsCost(self.n, np.arange(self.n, dtype=np.int32), c)
@@ -265,9 +277,14 @@ class FormBHighs:
                         raise RuntimeError("LP relaxation failed")
                     if h.getInfo().objective_function_value < screen[k] - 0.5:
                         return vals + [None], None     # below screen at stage k
+                self.cut, self.fired = (screen[k] if screen is not None else None), None
                 self.run()
+                self.cut = None
                 self.milps += 1
                 st = h.getModelStatus()
+                if st == hs.HighsModelStatus.kInterrupt and self.fired is not None:
+                    self.bound = self.fired
+                    return vals + [None], None         # proven below screen at stage k
                 if st != hs.HighsModelStatus.kOptimal:
                     raise RuntimeError(f"HiGHS stage {k}: {h.modelStatusToString(st)}")
                 sol = np.array(h.getSolution().col_value)
@@ -327,7 +344,7 @@ def verify(season, mode, rule, obj, slot, solver="cpsat", cache={}, deadline=Non
                 td = time.time()
                 vals, ros = fb.solve_day(d, screen=None if D == 1 else target)
                 done[d] = {"day": d, "vals": vals, "reached": ros is not None, "milps": fb.milps,
-                           "sec": round(time.time() - td, 2)}
+                           "sec": round(time.time() - td, 2), "dual_bound": fb.bound}
                 f.write(json.dumps(done[d]) + "\n"); f.flush()
         best = None
         for d in range(D):
