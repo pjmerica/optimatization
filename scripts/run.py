@@ -33,6 +33,7 @@ from bbteams.config import (ADP_MODES, OBJECTIVES, RESULTS, ROUNDS, RULES, SEASO
                             WEEKS, adp_source, picks_for_slot)
 from bbteams.lineup import assign_picks, best_lineup, is_draftable  # noqa: E402
 from bbteams.model import solve  # noqa: E402
+from bbteams.scoring import season_complete  # noqa: E402
 
 
 @lru_cache(maxsize=8)
@@ -126,6 +127,10 @@ def main():
     for s in a.seasons:
         if not (season_dir(s) / "players.parquet").exists():
             print(f"{s}: no data yet - run scripts/get_data.py --seasons {s}")
+            continue
+        if not season_complete(s):
+            print(f"{s}: skipped - nflverse does not have every team's week {WEEKS[-1]} yet "
+                  f"(then: py scripts/get_data.py --seasons {s}, and run again)")
             continue
         for mode in a.modes:
             if mode == "fluid" and adp_source(s) == "ffc":

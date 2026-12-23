@@ -91,7 +91,8 @@
     <p><b>Target.</b> Week 17 is the Best Ball Mania final (BBM I's final was week 16; week 17 is used for every season). Ties in
       week 17 are broken by weeks 15-16, then weeks 1-14; ties in weeks 15-17 by weeks 1-14. "Full season" stops at week 17.</p>
     <p><b>ADP.</b> Final = the last ADP before the season. Fluid = the best single draft day of the tournament, using that day's ADP
-      (Underdog seasons only; earlier seasons have one final ADP).</p>
+      (Underdog seasons only; earlier seasons have one final ADP). 2026 has no pick-by-pick release yet: its ADP is Underdog's own,
+      saved day by day, and its teams appear once week 17 has been played.</p>
     <p><b>Rule.</b> Strict = every player is taken at or before his ADP. Can fall 1 round = a player can also be taken up to 12 picks after
       his ADP. Taking a player earlier than his ADP is always allowed.</p>
     <p><b>Table.</b> Green = in that week's best lineup. Yellow column headers = the target weeks. "Not in ADP list" = a player on a
@@ -157,7 +158,8 @@ function renderTeam() {
     const x = cs[s];
     return `<button data-s="${s}" class="${s === slot ? "sel" : ""} ${s === best ? "best" : ""}">Slot ${s}<small>${x ? f2(x.v[0]) : "not run"}</small></button>`;
   }).join("");
-  const day = st.mode === "fluid" ? `Drafted on ${c.day}, using that day's ADP.` :
+  const from = S.days && S.days[c.day] ? ` (ADP from ${S.days[c.day]})` : "";
+  const day = st.mode === "fluid" ? `Drafted on ${c.day}, using that day's ADP${from}.` :
     (S.source === "ffc" ? "Final ADP." : `Final ADP (${c.day}).`);
   const stages = O.stages.map((lab, i) => `<div class="stage ${i === 0 ? "main" : ""}"><b>${f2(c.v[i])}</b><small>${escH(lab)}</small></div>`).join("")
     + (st.obj !== "season" ? `<div class="stage"><b>${f2(c.tot)}</b><small>Weeks 1-17</small></div>` : "");

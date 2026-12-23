@@ -4,15 +4,18 @@ Output columns: date (YYYY-MM-DD), name, position, src_id, n (picks that day), a
   - bbm  (2021-2025): adp = median of Underdog's displayed ADP (projection_adp) on that day's picks
   - bbm1 (2020):      adp estimated from the drafted round (BBM I released rounds, not pick numbers)
   - ffc  (2008-2019): one "final" row per player, from Fantasy Football Calculator mock drafts
+  - ud   (2026):      Underdog's displayed ADP, one snapshot a day (n = 1); see ud_daily
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from .config import BBM1_XLSX, BBM_FILES, PROC, RAW, TEAMS, ffc_format
+from .config import BBM1_XLSX, BBM_FILES, PROC, RAW, TEAMS, UD_SNAPSHOTS, UD_STATS_API, ffc_format
+from .names import key, key_first
 from .net import download, get_json
 
 ADP_DIR = PROC / "adp"
@@ -165,4 +168,123 @@ def ffc_final(season: int) -> pd.DataFrame:
         d = pd.concat([d, add], ignore_index=True)
     out.parent.mkdir(parents=True, exist_ok=True)
     d.to_parquet(out)
+    return d
+
+
+# --- Underdog ADP snapshots (seasons with no pick-by-pick release) ----------------------------------
+#
+# Each day of the draft season gets one list of Underdog's displayed ADP, from the best source that
+# has the day (scripts/gather_ud_exports.py collects the inputs into data/raw/underdog/{season}/):
+#   underdog_export   Underdog's rankings export (every player on the slate; "-" = no ADP)
+#   underdog_close    Underdog's stats API: a closed slate keeps the ADP it had when drafting stopped
+#   dashboard_export  the price dashboard's copy of an Underdog export, players under 216 only
+#   dashboard_sheet   the price dashboard's daily pull of a public Google Sheet's "UD ADP" column
+# The two dashboard copies write 216 both for Underdog's real 216 (its cap) and for "no ADP", so on
+# those days nobody at 216 is in the pool: stricter than the day really was, never looser. The sheet
+# often went days without updating; a dashboard day that repeats 90%+ of an earlier day's
+# (player, ADP) pairs is a stale copy and is dropped (real day-to-day overlap is 13-44%).
+UD_TEAM_FIX = {"LAR": "LA", "JAC": "JAX", "WSH": "WAS", "LVR": "LV"}   # Underdog abbreviation -> nflverse
+DASHBOARD_NO_ADP = 216.0
+STALE_OVERLAP = 0.9
+
+
+def ud_dir(season: int) -> Path:
+    return RAW / "underdog" / str(season)
+
+
+def ud_players(season: int) -> pd.DataFrame:
+    """Every player on the season's slate (Underdog stats API, cached): src_id (appearance id, the `id`
+    of the rankings export), name, position, team (nflverse abbreviation), adp_close."""
+    cfg = UD_SNAPSHOTS[season]
+    d = ud_dir(season) / "api"
+    base = f"{UD_STATS_API}/slates/{cfg['slate']}"
+    app = json.loads(download(f"{base}/scoring_types/{cfg['scoring']}/appearances",
+                              d / "appearances.json").read_text(encoding="utf-8"))["appearances"]
+    ply = {p["id"]: p for p in json.loads(download(f"{base}/players", d / "players.json")
+                                          .read_text(encoding="utf-8"))["players"]}
+    teams = {t["id"]: t["abbr"] for t in json.loads(download(f"{UD_STATS_API}/teams", d / "teams.json")
+                                                    .read_text(encoding="utf-8"))["teams"]}
+    rows = []
+    for a in app:
+        p = ply[a["player_id"]]
+        adp = (a.get("projection") or {}).get("adp")
+        team = teams.get(p.get("team_id") or a.get("team_id"))
+        rows.append({"src_id": a["id"], "name": f"{p['first_name']} {p['last_name']}".strip(),
+                     "position": p["position_name"], "team": UD_TEAM_FIX.get(team, team),
+                     "adp_close": pd.to_numeric(adp, errors="coerce")})
+    pl = pd.DataFrame(rows)
+    # the draft room's slot (QB/RB/WR/TE) is the export's slotName, not the API's position (Kyle
+    # Juszczyk: FB -> RB, Connor Heyward: FB -> TE, Gee Scott: WR -> TE); the latest export wins
+    slot = {}
+    for f in sorted((ud_dir(season) / "exports").glob("ud_rank_*.csv")):
+        r = pd.read_csv(f, dtype=str, usecols=["id", "slotName"])
+        slot.update(zip(r.id, r.slotName))
+    pl["position"] = pl.src_id.map(slot).fillna(pl.position.replace({"FB": "RB"}))
+    return pl
+
+
+def _read_export(path: Path) -> pd.Series:
+    r = pd.read_csv(path, dtype=str)
+    return pd.Series(pd.to_numeric(r.adp, errors="coerce").values, index=r.id.values).dropna()
+
+
+def _ud_id(pl: pd.DataFrame, name: str, pos: str):
+    """The slate's player for a dashboard name: same position, same name (or nickname form); None
+    unless exactly one player fits."""
+    for col, k in (("k", key(name)), ("kf", key_first(name))):
+        c = pl[(pl[col] == k) & (pl.position == pos)]
+        if len(c) == 1:
+            return c.src_id.iat[0]
+    return None
+
+
+def ud_daily(season: int) -> pd.DataFrame:
+    """Daily Underdog ADP for a snapshot season. Cached in data/processed/adp/ud_{season}_daily.parquet;
+    ud_{season}_days.csv lists every day considered, its source, and why any was dropped."""
+    out = ADP_DIR / f"ud_{season}_daily.parquet"
+    if out.exists():
+        return pd.read_parquet(out)
+    cfg = UD_SNAPSHOTS[season]
+    pl = ud_players(season)
+    days: dict[str, tuple[str, pd.Series, str]] = {}
+    for f in sorted((ud_dir(season) / "exports").glob("ud_rank_*.csv")):   # same day: the later one wins
+        day = f.name[8:18]
+        if cfg["open"] <= day < cfg["close"]:
+            days[day] = ("underdog_export", _read_export(f), f.name)
+    days[cfg["close"]] = ("underdog_close", pl.set_index("src_id").adp_close.dropna(), "Underdog stats API")
+    sheet = ud_dir(season) / "sheet_history.csv"
+    if sheet.exists():
+        h = pd.read_csv(sheet, dtype=str)
+        h["adp"] = pd.to_numeric(h.adp, errors="coerce")
+        h = h[(h.date >= cfg["open"]) & (h.date < cfg["close"]) & ~h.date.isin(days)]
+        pl = pl.assign(k=pl.name.map(key), kf=pl.name.map(key_first))
+        ids = {(n, p): _ud_id(pl, n, p) for n, p in h[["name", "pos"]].drop_duplicates().itertuples(index=False)}
+        h["src_id"] = [ids[(n, p)] for n, p in zip(h.name, h.pos)]
+        for day, g in h.groupby("date"):
+            src = "manual" if g.source.eq("manual").any() else "auto"     # an Underdog export beats the sheet
+            g = g[g.source == src]
+            s = g[g.adp < DASHBOARD_NO_ADP].dropna(subset=["src_id"]).drop_duplicates("src_id").set_index("src_id").adp
+            miss = g[g.adp < DASHBOARD_NO_ADP].src_id.isna().sum()
+            days[day] = ("dashboard_export" if src == "manual" else "dashboard_sheet", s,
+                         f"{miss} names under 216 not matched to the slate" if miss else "")
+    rows, log, seen = [], [], []
+    info = pl.set_index("src_id")
+    for day in sorted(days):
+        kind, s, note = days[day]
+        s = s[s.index.isin(info.index)]
+        pairs = {(i, round(float(a), 1)) for i, a in s.items() if a < DASHBOARD_NO_ADP}
+        if kind.startswith("dashboard") and seen:
+            over, like = max((len(pairs & q) / max(len(pairs), 1), d) for d, q in seen)
+            if over >= STALE_OVERLAP:
+                log.append((day, kind, len(s), False, f"stale copy: {over:.0%} the same as {like}"))
+                continue
+        seen.append((day, pairs))
+        log.append((day, kind, len(s), True, note))
+        for i, a in s.items():
+            rows.append((day, info.at[i, "name"], info.at[i, "position"], i, info.at[i, "team"], 1, float(a), float(a), kind))
+    d = pd.DataFrame(rows, columns=["date", "name", "position", "src_id", "team", "n", "adp", "pick_mean", "kind"])
+    out.parent.mkdir(parents=True, exist_ok=True)
+    d.to_parquet(out)
+    pd.DataFrame(log, columns=["date", "source", "players", "used", "note"]).to_csv(
+        ADP_DIR / f"ud_{season}_days.csv", index=False)
     return d

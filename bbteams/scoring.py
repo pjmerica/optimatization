@@ -1,6 +1,8 @@
 """Weekly Underdog points from nflverse player stats."""
 from __future__ import annotations
 
+import time
+
 import pandas as pd
 
 from .config import (LAST_WEEK, POINTS_OVERRIDES, POSITION_OVERRIDES, RAW, SCORE_FUMBLE_RECOVERY_TDS,
@@ -14,11 +16,33 @@ def stats_path(season: int):
     return RAW / "nflverse" / f"stats_player_week_{season}.csv"
 
 
-def load_stats(season: int) -> pd.DataFrame:
+def _complete(s: pd.DataFrame) -> bool:
+    """The season is played through LAST_WEEK: a later week has stats, or every team has stats in
+    LAST_WEEK (there are no byes that late). 2022 week 17 lost Buffalo-Cincinnati; week 18 covers it."""
+    reg = s[s.season_type == "REG"]
+    if not len(reg):
+        return False
+    return reg.week.max() > LAST_WEEK or reg[reg.week == LAST_WEEK].team.nunique() >= reg[reg.week == 1].team.nunique()
+
+
+def load_stats(season: int, refresh_hours: float = 12) -> pd.DataFrame:
+    """nflverse weekly player stats (cached). A cached season that is not yet played to LAST_WEEK is
+    downloaded again once the copy is refresh_hours old."""
     p = stats_path(season)
     if not p.exists():
         download(STATS_URL.format(season=season), p)
-    return pd.read_csv(p, low_memory=False)
+    s = pd.read_csv(p, low_memory=False)
+    if not _complete(s) and time.time() - p.stat().st_mtime > refresh_hours * 3600:
+        new = p.with_name(p.stem + ".new.csv")
+        new.unlink(missing_ok=True)
+        download(STATS_URL.format(season=season), new)
+        new.replace(p)
+        s = pd.read_csv(p, low_memory=False)
+    return s
+
+
+def season_complete(season: int) -> bool:
+    return _complete(load_stats(season))
 
 
 def underdog_points(df: pd.DataFrame, special_teams=SCORE_SPECIAL_TEAMS_TDS,

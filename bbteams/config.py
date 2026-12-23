@@ -23,6 +23,10 @@ FLEX_POS = ("RB", "WR", "TE")
 # Underdog scoring, nflverse column -> points. Checked against Underdog's own pick_points in every
 # BBM finals file 2021-2025 (scripts/validate_scoring.py): exact for every started player apart
 # from a few 2022 stat corrections (<= 0.4 pts, one of 2) where Underdog kept the original number.
+# Fumbles: Underdog takes 2 for EVERY lost fumble, returns included (fumbles_lost_total), not only
+# rushing/receiving/sack ones. Checked 2026-12-22 against Underdog's season points from its stats
+# API: 2025 weeks 1-17, 544 of 546 players exact (522 with the three columns); 2026 weeks 1-15,
+# 547 of 548 (524). It changes 31-62 player-weeks a season, always down.
 SCORING = {
     "passing_yards": 0.04,
     "passing_tds": 4,
@@ -35,9 +39,7 @@ SCORING = {
     "passing_2pt_conversions": 2,
     "rushing_2pt_conversions": 2,
     "receiving_2pt_conversions": 2,
-    "rushing_fumbles_lost": -2,
-    "receiving_fumbles_lost": -2,
-    "sack_fumbles_lost": -2,
+    "fumbles_lost_total": -2,
 }
 # Return TDs and fumble-recovery TDs count 6 (return yards do not):
 #   Rashid Shaheed 2025 week 16: Underdog 9.1 = 3.1 rushing + 6 punt-return TD (58 return yds not scored)
@@ -96,6 +98,17 @@ BBM_FINALS_WEEK = {2021: 17, 2022: 17, 2023: 17, 2024: 17, 2025: 17}
 BBM1_XLSX = "https://storage.googleapis.com/underdog-inc/underblog/BBMData.xlsx"   # 2020, round only
 
 
+# Seasons with no pick-by-pick release yet: Underdog's ADP itself, one snapshot a day.
+#   slate:   Underdog's "2026 Season" slate (18-round best ball: BBM VII and its sister contests)
+#   scoring: Underdog's best-ball scoring type (both ids are in Underdog's rankings-export file names)
+#   open:    first BBM VII drafts; close: last day of drafting (cut-off 2026-09-10 00:07 UTC)
+UD_SNAPSHOTS = {
+    2026: {"slate": "a9c04e81-1ace-4b16-a31d-4c725a47f16f", "scoring": "ccf300b0-9197-5951-bd96-cba84ad71e86",
+           "open": "2026-04-27", "close": "2026-09-09"},
+}
+UD_STATS_API = "https://stats.underdogfantasy.com/v1"
+
+
 def adp_source(season: int) -> str:
     """Where a season's ADP comes from."""
     if season in BBM_FILES:
@@ -104,8 +117,8 @@ def adp_source(season: int) -> str:
         return "bbm1"           # BBM I: drafted round only -> ADP estimated to half a round
     if 2008 <= season <= 2019:
         return "ffc"            # Fantasy Football Calculator mock drafts, final ADP only
-    if season == 2026:
-        return "pending"        # BBM VII data not released; see README
+    if season in UD_SNAPSHOTS:
+        return "ud"             # Underdog's ADP, saved day by day (exports, API close, price-dashboard copies)
     raise ValueError(f"no ADP source for {season}")
 
 
@@ -117,7 +130,7 @@ def ffc_format(season: int) -> str:
     return "standard"
 
 
-SEASONS = list(range(2008, 2026))     # 2026 joins once week 17 is played and its ADP is chosen
+SEASONS = list(range(2008, 2027))     # run.py skips a season until nflverse has all of week 17
 
 
 def picks_for_slot(slot: int, teams: int = TEAMS, rounds: int = ROUNDS) -> list[int]:

@@ -1,5 +1,37 @@
 # Changelog
 
+## 2026-12-22 (night): 2026 ADP; every lost fumble counts
+
+- **2026 ADP set up** (owner: it is in the best-ball price/arbitrage work). Underdog has not
+  released BBM VII picks, so 2026 uses Underdog's own displayed ADP on its "2026 Season" slate, one
+  list a day: 42 days of Underdog rankings exports the owner saved (146 copies in several folders,
+  collected and de-duplicated by `scripts/gather_ud_exports.py`), the closing ADP from Underdog's
+  stats API (Sep 9; it equals the ADP shown in the owner's Sep 9 drafts for all 233 players in
+  them), and 39 days from the price dashboard's history (`ud_adp_history.csv`: a public Google
+  Sheet's copy of Underdog's ADP, plus one export copy). 49 dashboard days were stale copies of an
+  earlier day and are dropped; on the dashboard days nobody at 216 is in the pool (it writes 216 for
+  "no ADP" too). 82 draft days in all; `data/processed/adp/ud_2026_days.csv` lists each. Source `ud`
+  in `bbteams/adp_sources.py`, tests `tests/test_ud_snapshots.py`. The arbitrage repo's March-April
+  lists are the pre-NFL-draft 20-round slate and are not used; FantasyPros' ECR history in FF
+  Starters is expert rankings, not ADP.
+- 2026 built through week 15: 489 players with an ADP matched; the 165 unmatched names have no 2026
+  stats (released, injured). Travis Hunter is a CB in nflverse again: override added. Positions are
+  the draft room's slot (Kyle Juszczyk FB -> RB, Connor Heyward FB -> TE).
+- **2026 week 17 is Dec 31 - Jan 4** (not Dec 25-28 as written before). `run.py` now skips a season
+  until nflverse has every team's week 17 (2022 counts: its week 18 exists, though Bills-Bengals
+  never finished week 17) and re-downloads an unfinished season's stats when the copy is 12 h old.
+- **Scoring fix: every lost fumble is -2**, kick and punt returns included (nflverse
+  `fumbles_lost_total`; it was rushing + receiving + sack fumbles only). Found by comparing with
+  Underdog's season points from its stats API (`scripts/validate_scoring.py` now does this):
+  2025 weeks 1-17, 544 of 546 players exact (was 522); 2026 weeks 1-15, 547 of 548 (was 524). The
+  week-17 finals check stays exact (it now skips defenders who share a finalist's name). The change
+  lowers 31-62 player-weeks a season and raises none, so only the 753 cases with an affected player
+  on the roster were re-solved (any other team keeps its score and stays optimal). 180 cases scored
+  lower, 23 rosters changed; 16 of the 144 headline numbers fell by 2-6 points (full season and
+  weeks 15-17 in 2012, 2014-2016, 2022; e.g. 2015 full season, final strict: 3026.32 -> 3020.32).
+  No week-17 headline changed. All 1,728 cases optimal; fluid >= final and +1 round >= strict hold
+  on all 648 combinations.
+
 ## 2026-12-22 (evening): first run, GitHub, the page
 
 - Published at github.com/pjmerica/optimatization (owner: new repo, public). Raw downloads are not

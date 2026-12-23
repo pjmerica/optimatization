@@ -4,8 +4,9 @@ The best team anyone could have drafted in each season of Underdog Best Ball Man
 hindsight: the 18 picks that score the most under best-ball lineups, where every pick had to be a
 player still available at that pick according to ADP.
 
-Answered for every season 2008-2025 (2026 once week 17 is played), all 12 draft slots, three
-targets, two ADP modes and two availability rules.
+Answered for every season 2008-2025, all 12 draft slots, three targets, two ADP modes and two
+availability rules. 2026 is set up (its ADP below) and runs once week 17 (Dec 31 - Jan 4) is in
+nflverse's stats.
 
 **See the teams: https://pjmerica.github.io/optimatization/** (built from `results/` by `scripts/site.py`).
 
@@ -36,12 +37,16 @@ player back on offense for the season; every build lists new candidates in its r
 | Rushing or receiving yard / TD | 0.1 / 6 |
 | Reception | 0.5 |
 | 2-point conversion | 2 |
-| Fumble lost | -2 |
+| Fumble lost (any: returns too) | -2 |
 | Return TD, fumble-recovery TD | 6 (return yards score nothing) |
 
 Checked against Underdog's own per-player points (`scripts/validate_scoring.py`): every started
 player in the 2021-2025 BBM finals (week 17) matches exactly, except 2022 stat corrections of
-0.1-0.4 points (one of 2) where Underdog kept the original number. Return and fumble-recovery TDs
+0.1-0.4 points (one of 2) where Underdog kept the original number. Underdog's stats API still
+serves each closed season slate with every player's season points: 2025 weeks 1-17, 544 of 546
+players exact; 2026 weeks 1-15, 547 of 548. That check found that Underdog takes 2 points for every
+lost fumble, kick and punt returns included (nflverse `fumbles_lost_total`); until 2026-12-22 only
+rushing, receiving and sack fumbles counted here (522 of 546 exact). Return and fumble-recovery TDs
 were confirmed from the semifinal files (Rashid Shaheed 2025 week 16: 3.1 + 6; Rex Burkhead
 2022 week 16: 1.7 + 6). The 2022 week 17 Bills-Bengals game (suspended in the first quarter)
 counted on Underdog; nflverse has no stats for it, so Underdog's numbers for it are in
@@ -58,13 +63,34 @@ Weekly stats: nflverse `stats_player_week_{season}.csv`.
 | 2018-2019 | Fantasy Football Calculator half-PPR mock drafts, 12 teams | Their final ADP | - | FFC list, plus anyone on a 53-man roster or reserve list in his team's first game week, with ADP "undrafted" (available at any pick). Practice squads are left out: nflverse barely records them before ~2016, and no BBM II team ever drafted Cyril Grayson, a practice-squad player |
 | 2010-2017 | FFC **PPR** (no half-PPR before 2018) | as above | - | as above |
 | 2008-2009 | FFC **standard** scoring (no PPR before 2010) | as above | - | as above |
+| 2026 (BBM VII) | Underdog's displayed ADP on its "2026 Season" slate (BBM VII and its sister 18-round contests), one list a day; no pick-by-pick release yet | Underdog's ADP when drafting closed (Sep 9), from its stats API | 82 days, Apr 27 - Sep 9 (below) | Players with an Underdog ADP that day. Underdog caps ADP at 216; "-" (no ADP) = not in the pool, as in the BBM files |
+
+**2026 days.** Each day takes the best source that has it (`data/processed/adp/ud_2026_days.csv`
+lists all 131 days looked at, the source and why any was dropped):
+
+1. Underdog's rankings export, saved by the owner: 42 days. Every copy on the PC was collected and
+   de-duplicated by `scripts/gather_ud_exports.py`, and each is dated by when it was first saved.
+2. Underdog's stats API for the closed slate: the closing ADP (Sep 9). It equals the ADP shown in
+   the owner's Sep 9 drafts to the tenth for all 233 players in them.
+3. The owner's best-ball price dashboard (`ud_adp_history.csv`): one copy of an Underdog export
+   (Jun 27) and 38 days of its daily pull of a public Google Sheet's "UD ADP" column. The sheet
+   copies Underdog's numbers (several of its days repeat an export pair for pair: May 8 = the
+   May 7 export, Jul 28 = Jul 24) but often went days without updating: a day repeating 90%+ of an
+   earlier day's (player, ADP) pairs is a stale copy and is dropped (49 days with the dashboard's
+   repeated export copies; real day-to-day overlap is 13-44%). The dashboard writes 216 both for
+   Underdog's 216 and for "no ADP", so on these 39 days nobody at 216 is in the pool: stricter than
+   the day was, never looser. Its dates can be a day or more late.
+
+The owner's own drafts back the exports' dates: on 10 of the 25 days with both, the export equals
+the ADP shown in that day's drafts for every player; on the others it is off by a median 0.1-0.5
+picks (1.3 on Apr 28, the second day), as Underdog's ADP moves during the day. The Aug 23 export
+against the Sep 9 drafts is off by a median 2.9. Days with no source: Aug 6, Sep 5-8.
 
 FFC's archive for a year holds only its last day or two of mock drafts, and one format's list can
 have holes: 2012 PPR lists 92 players and misses Jimmy Graham, Marshawn Lynch and Adrian Peterson.
 A player missing from the season's format takes his ADP from FFC's other formats (half-PPR, then
 PPR, then standard; column `fill_from` in `data/processed/adp/ffc_{season}.parquet`). Filled:
 2012 47 players, 2017 16, 2013 12 (Le'Veon Bell), 2019 6, 2011 4, 2010 and 2018 one each.
-| 2026 (BBM VII) | **Not set up.** Underdog has not released BBM VII picks yet. FFC has a 2026 half-PPR list | - | - | - |
 
 Seasons before 2021 had 16 games; "week 17" there is the last regular-season week (BBM I's final was
 week 16).
@@ -100,7 +126,13 @@ py -m pytest                                           # tests
   (unmatched names, doubtful matches, top scorers who were not draftable). Fix a wrong or missing
   match in `data/aliases.csv` (season may be blank) and re-run `get_data.py` for that season.
 - `run.py` options: `--seasons`, `--modes final fluid`, `--rules strict fall1`, `--slots`,
-  `--objectives week17 weeks15_17 season`, `--workers`, `--redo`.
+  `--objectives week17 weeks15_17 season`, `--workers`, `--redo`. It skips a season until nflverse
+  has every team's week 17 (the cached stats file of an unfinished season is re-downloaded when it
+  is 12 hours old).
+- 2026: the ADP is already in `data/processed/adp/ud_2026_daily.parquet`. After week 17:
+  `py scripts/get_data.py --seasons 2026`, check its `review.csv`, then
+  `py scripts/run.py --seasons 2026 --workers 4`, `report.py`, `site.py`. To rebuild the ADP from
+  the raw files: `py scripts/gather_ud_exports.py --season 2026 --sheet <ud_adp_history.csv> <folders>`.
 - Timing (2021, one core): final ADP 1.5-4 s a case; fluid 2-4 s for week 17 and weeks 15-17,
   about 80 s for the full season. Whole run: about 5 hours on one core.
 - Memory: both scripts limit numpy's BLAS to one thread. With its default (a buffer per core) each
@@ -122,3 +154,7 @@ every player's weekly points, the weeks each one started and the draft day (flui
 - Weekly points use nflverse's final stats; Underdog occasionally kept a pre-correction number
   (seen only in 2022, at most 2 points).
 - Final-ADP pool: a player nobody drafted in the last 7 days of BBM is treated as not draftable.
+- 2026: the ADP numbers are the same kind as 2021-2025 (what the draft room showed, which BBM's
+  `projection_adp` records), but the pool is everyone with an Underdog ADP that day rather than
+  everyone drafted in BBM within 7 days. Fluid has 82 of the 136 draft days, 39 of them from the
+  dashboard's copies, which leave out everyone at 216 (see above).

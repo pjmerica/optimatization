@@ -3,7 +3,7 @@
 Files written to data/processed/season_{season}/:
   players.parquet   player_id, name, pos, adp_final, n_picks, first_day, last_day, how
   points.parquet    player_id x week 1..17 (Underdog points; 0 = no game)
-  adp_days.parquet  day x player_id ADP (0 = not in the pool that day); one row "final" for FFC
+  adp_days.parquet  day x player_id ADP (0 = not in the pool that day); one row for FFC (its final day)
   review.csv        unmatched / ambiguous names and top scorers who were not draftable
 """
 from __future__ import annotations
@@ -69,6 +69,8 @@ def _daily_source(season: int) -> tuple[str, pd.DataFrame]:
         return src, srcs.bbm1_daily()
     if src == "ffc":
         return src, srcs.ffc_final(season)
+    if src == "ud":
+        return src, srcs.ud_daily(season)
     raise RuntimeError(f"{season}: ADP source '{src}' not set up yet (see README)")
 
 
@@ -96,7 +98,7 @@ def build(season: int, min_drafts_per_day: int = 10) -> None:
 
     # --- day grid --------------------------------------------------------------------------
     per_day = daily.groupby("date").n.sum()
-    if src == "ffc":
+    if src in ("ffc", "ud"):
         days = list(per_day.index)
     else:
         need = min_drafts_per_day * 216 if src == "bbm" else 216
@@ -120,6 +122,9 @@ def build(season: int, min_drafts_per_day: int = 10) -> None:
         picks_of[pid] = int(g.n.sum()); first_of[pid] = g.index.min(); last_of[pid] = g.index.max()
         if src == "ffc":
             adp.loc[days, pid] = g.adp.iloc[0]
+            continue
+        if src == "ud":                              # whole-list snapshots: unlisted that day = no ADP
+            adp.loc[list(g.index), pid] = g.adp.values
             continue
         gd = pd.to_datetime(pd.Series(g.index))
         if src == "bbm1":                            # pool the week around each day (rounds only)

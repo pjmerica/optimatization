@@ -5,7 +5,8 @@
 Works on partial results: cases not run yet show as "not run yet". Re-run after every batch.
 Data layout (kept small: each player's weekly points are stored once per season):
   BB.seasons[season] = {source, note, players: {pid: [name, pos, [wk1..wk17 pts]]},
-                        cases: {"{mode}_{rule}|{objective}": {slot: {v, tot, day, open, ok, r}}}}
+                        cases: {"{mode}_{rule}|{objective}": {slot: {v, tot, day, open, ok, r}}},
+                        days: {date: where that day's ADP came from}   (snapshot seasons only)}
   r = [[pid, pick, adp or null, [weeks started]], ...]
 """
 from __future__ import annotations
@@ -34,7 +35,26 @@ def source_note(season: int, src: str) -> str:
         p = pd.read_parquet(ROOT / "data" / "processed" / "adp" / f"ffc_{season}.parquet")
         return (f"Fantasy Football Calculator final ADP, {p.format.iloc[0]} scoring, "
                 f"{int(p.ffc_drafts.iloc[0]):,} 12-team mock drafts")
+    if src == "ud":
+        d = ud_days(season)
+        return (f"Underdog ADP on the 2026 Season slate (BBM VII), saved on {len(d)} days of the draft "
+                f"season; final = Underdog's ADP when drafting closed on {max(d)}")
     return src
+
+
+# what each snapshot day's ADP came from (bbteams/adp_sources.ud_daily)
+DAY_SOURCE = {
+    "underdog_export": "Underdog's rankings export that day",
+    "underdog_close": "Underdog's ADP when drafting closed",
+    "dashboard_export": "the price dashboard's copy of Underdog's export (players at 216 left out)",
+    "dashboard_sheet": "the price dashboard's daily copy of Underdog's ADP (players at 216 left out; may be a day old)",
+}
+
+
+def ud_days(season: int) -> dict:
+    d = pd.read_csv(ROOT / "data" / "processed" / "adp" / f"ud_{season}_days.csv")
+    d = d[d.used]
+    return dict(zip(d.date, d.source.map(DAY_SOURCE)))
 
 
 def main():
@@ -43,8 +63,11 @@ def main():
     for p in sorted(RESULTS.glob("*/*/*.json")):
         r = json.loads(p.read_text())
         s = r["season"]
-        S = seasons.setdefault(s, {"source": r["adp_source"], "note": source_note(s, r["adp_source"]),
-                                   "players": {}, "cases": {}})
+        if s not in seasons:
+            seasons[s] = {"source": r["adp_source"], "note": source_note(s, r["adp_source"]), "players": {}, "cases": {}}
+            if r["adp_source"] == "ud":
+                seasons[s]["days"] = ud_days(s)
+        S = seasons[s]
         roster = []
         for x in r["roster"]:
             pid = x["player_id"]
