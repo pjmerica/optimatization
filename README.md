@@ -201,6 +201,73 @@ HiGHS (`bbteams/model.py`):
   `reviews/OR_REVIEW.md` (2026-12-23) audits each step and re-solved 27 sampled cases with a
   different formulation and HiGHS version, day by day for fluid ADP: all match.
 
+### The model as equations
+
+**Data.** Players $`j \in J`$ (367-515 a season) with position $`\mathrm{pos}(j)`$; $`s_{jw}`$
+= Underdog points of player $`j`$ in week $`w`$; $`a_j = \mathrm{ADP}_j + \sigma`$ with
+$`\sigma = 0`$ (strict) or $`12`$ (+1 round), so player $`j`$ can be taken at overall pick $`p`$
+only if $`p \le a_j`$; the slot's picks $`p_1 < \dots < p_{18}`$; lineup slots
+$`c_{\mathrm{QB}} = 1, c_{\mathrm{RB}} = 2, c_{\mathrm{WR}} = 3, c_{\mathrm{TE}} = 1`$ plus one
+FLEX (RB/WR/TE).
+
+**Variables.** $`x_j \in \{0,1\}`$: draft player $`j`$. $`y_{jw}, f_{jw} \in [0,1]`$: player
+$`j`$ starts at his position, or at FLEX, in week $`w`$ (only for players who scored above 0 that
+week; see "Negative scores" above).
+
+**Objective**, for the target's weeks $`T`$ ($`\{17\}`$, $`\{15,16,17\}`$ or $`\{1,\dots,17\}`$):
+
+```math
+\max \; \sum_{w \in T} \sum_{j \in J} s_{jw} \, \bigl( y_{jw} + f_{jw} \bigr)
+```
+
+**Constraints:**
+
+```math
+\begin{aligned}
+&\textstyle\sum_{j} x_j \le 18 && \text{18 players} \\
+&\textstyle\sum_{j \,:\, a_j < p_i} x_j \le i - 1 && i = 1, \dots, 18 \quad \text{(draft check)} \\
+&\textstyle\sum_{j \,:\, \mathrm{pos}(j) = P} y_{jw} \le c_P && \text{every week } w \text{ and position } P \\
+&\textstyle\sum_{j \,:\, \mathrm{pos}(j) \in \{\mathrm{RB},\mathrm{WR},\mathrm{TE}\}} f_{jw} \le 1 && \text{every week } w \\
+&y_{jw} + f_{jw} \le x_j && \text{every } j, w
+\end{aligned}
+```
+
+The draft check counts the players gone before your $`i`$-th pick: you have made only $`i-1`$
+picks by then. By Hall's marriage theorem the 18 counts are also enough. Equivalently, sort the
+roster so that $`a_{(1)} \le \dots \le a_{(18)}`$; it can be drafted exactly when
+$`a_{(k)} \ge p_k`$ for every $`k`$. Each week's lineup is an assignment problem with a totally
+unimodular matrix, so $`y`$ and $`f`$ come out 0 or 1 without being declared integer.
+
+**Tiebreaks** are lexicographic: with stage objectives $`F_1, F_2, \dots`$ (week 17: $`\{17\}`$,
+then $`\{15,16\}`$, then $`\{1,\dots,14\}`$),
+
+```math
+z_1^\ast = \max F_1(x), \qquad z_2^\ast = \max \bigl\{ F_2(x) : F_1(x) \ge z_1^\ast - 0.005 \bigr\}, \qquad \dots
+```
+
+(scores are multiples of 0.02, so 0.005 lets no worse value through).
+
+**Fluid ADP** needs one day $`d`$ on which the draft check holds with $`a_{jd}`$. A block $`B`$ of
+days is solved with $`\bar a_j(B) = \max_{d \in B} a_{jd}`$, an upper bound for every day in it;
+see the fluid bullet above for the search.
+
+**What kind of problem it is.** A 0-1 mixed-integer linear program. Its two halves are classic
+easy problems: the draft is scheduling with deadlines (bipartite matching of players to picks) and
+each week's lineup is an assignment problem. The difficulty is that one roster serves every week.
+Written as a set function of the roster $`S`$,
+
+```math
+\max_{S \in \mathcal{I}} F(S), \qquad F(S) = \sum_{w \in T} \; \max_{\text{lineup } L \subseteq S} \; \sum_{j \in L} s_{jw}
+```
+
+$`F`$ is monotone and submodular (best ball has diminishing returns: another good WR adds little
+in weeks your WR slots were already full), and the draftable rosters $`\mathcal{I}`$ form a
+matroid. Maximising a submodular function over a matroid is NP-hard in general (maximum coverage
+is a special case), so greedy drafting has no guarantee. It solves fast here because the LP
+relaxation is tight: within 0.4% of the answer for full-season targets and exact for week 17 and
+weeks 15-17. HiGHS's branch and bound (LP bound, cutting planes, branching on a fractional
+$`x_j`$, pruning) stops only at a zero gap, which is the proof that no team scores more.
+
 ## Running it
 
 ```

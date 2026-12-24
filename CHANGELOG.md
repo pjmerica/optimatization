@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-24: the model written out as equations
+
+- README, "How the search works": new subsection "The model as equations" with the data,
+  variables, objective, constraints, tiebreak stages, the fluid-ADP bound, and what kind of problem
+  it is (a 0-1 MILP; monotone submodular maximisation over a matroid, NP-hard in general, with a
+  tight LP relaxation). No code or results changed.
+
 ## 2026-12-23: 2024 final ADP from Aug 31 (owner call)
 
 - **A BBM day now counts only when 10 or more drafts started on it** (`bbteams/build.py`, test
