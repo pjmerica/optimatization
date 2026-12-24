@@ -90,6 +90,15 @@ def bbm_daily(season: int, keep_raw: bool = False) -> pd.DataFrame:
     return d
 
 
+def bbm_started_per_day(season: int) -> dict[str, int]:
+    """Drafts started per date (picks numbered 1), from the cached pick counts bbm_daily writes."""
+    path = ADP_DIR / f"bbm_{season}_picks.parquet"
+    if not path.exists():
+        bbm_daily(season)
+    p = pd.read_parquet(path, columns=["date", "pick", "n"])
+    return {str(k): int(v) for k, v in p[p.pick == 1].groupby("date").n.sum().items()}
+
+
 def bbm1_daily() -> pd.DataFrame:
     """BBM I (2020). Only the drafted round is known, so ADP = 12*(mean round - 1) + 6.5.
     Rows dated after the 2020 kickoff are playoff re-entries (their draft_time is the round's date)."""

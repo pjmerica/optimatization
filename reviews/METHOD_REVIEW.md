@@ -7,6 +7,20 @@ definitions, not a replacement. Every number below was measured by the scripts i
 (tables: `reviews/data/tables.md`; data: `reviews/data/*.csv`). Where something was not checked, it
 says so.
 
+> **Update, later on 2026-12-23: 2024 now uses Aug 31** (owner, question 4 in section 11; questions
+> 1, 2, 6 and 7 are parked). A BBM day now counts only when 10+ drafts started on it, so 2024's
+> final ADP comes from Aug 31 and its fluid days end there; no other season changes. All 144 2024
+> cases were re-solved: every best-slot score is unchanged, and some slots' teams moved (see
+> CHANGELOG). The text below is from the Sep 3 run; the `reviews/data` sections `drafts`, `calib`,
+> `finals`, `slots`, `players`, `parametric`, `late`, `luck` (2024 rows) and `tables` were re-run.
+> What moved: finding 3 is resolved (2024: 2 players more than 3 picks off the displayed ADP,
+> was 18); final strict season median 1 in 12 (was 1 in 11); 2024's best-slot week-17 strict team
+> 1 in 20 (was 1 in 10; the tiebreak now takes Rashod Bateman and Kayshon Boutte); 2024 finalists
+> legal under +1 round 162 of 539 (was 147; all seasons 13-30%). Not re-run, so their 2024 rows
+> still use Sep 3: `simcal`, `concentration`, `frontier`; `compare` and `boards` also need the
+> `results_alpha` slack/unlisted/rounds runs, which were not kept (about 4 minutes per rule to
+> rebuild).
+
 Seasons with pick-level data: 2021-2025 (BBM II-VI). A "case" is season x target x slot. "Best slot"
 is the slot with the highest target, the lowest slot number on a tie (as the published REPORT does).
 "+1 round" is the published `fall1` rule (slack 12).

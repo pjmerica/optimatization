@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-23: 2024 final ADP from Aug 31 (owner call)
+
+- **A BBM day now counts only when 10 or more drafts started on it** (`bbteams/build.py`, test
+  `tests/test_days.py`). Picks are dated by pick time, so slow drafts still finishing had made
+  Sep 1-3, 2024 into draft days although no BBM V draft started after Aug 31. Only 2024 changes:
+  final ADP now comes from Aug 31 (was Sep 3) and its fluid days end on Aug 31 (125 days, was 128).
+  Against the ADP shown in the last drafts, 2 players are now more than 3 picks off (was 18);
+  13 more players are in the final pool, at pick 216 (drafted in late August, more than 7 days
+  before Sep 3; one of them, Kayshon Boutte, is now on 20 of the 24 final week-17 teams).
+- **All 144 2024 cases re-solved** (all certified). Every best-slot score is unchanged: strict
+  227.78 / 651.56 / 2813.28, +1 round 231.08 / 661.46 / 2906.48 (week 17 / weeks 15-17 / season).
+  - Week 17: all 24 final scores the same; 20 teams changed on the tiebreak stages (Kayshon Boutte
+    for Jonnu Smith in each).
+  - Weeks 15-17: two slots 0.6 lower. Chase Brown's ADP fell from 102.2 to 101.7, so strict slot 6
+    can no longer take him at pick 102, nor +1 round slot 7 at pick 114.
+  - Season: strict slot 2 +0.54, slot 3 +13.3, slot 6 -12.2; +1 round slot 7 -5.5, slot 10 +0.7,
+    slot 11 +4.92.
+  - Fluid: only the three teams dated Sep 3 move, to Aug 31, with the same team and score.
+  - Chuba Hubbard, on all 72 final teams, now has ADP 144.4 (was 141.7).
+- The review data were re-run for 2024 (`reviews/METHOD_REVIEW.md`, update note at the top): the
+  final strict season median is now 1 in 12 (was 1 in 11); the README's luck table follows.
+- The page's Method view states the day rule, and its first known limit now says "+1 round" is a
+  ceiling, as the README does.
+
 ## 2026-12-23: solver review (no published stage value changes)
 
 Full write-up: `reviews/OR_REVIEW.md`.

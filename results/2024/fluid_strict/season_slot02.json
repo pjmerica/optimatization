@@ -721,5 +721,8 @@
  "mip_gaps": [
   0.0
  ],
- "seconds": 113.4
+ "seconds": 44.3,
+ "certified": true,
+ "lineup_model": "fast",
+ "milps": 9
 }

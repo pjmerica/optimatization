@@ -727,5 +727,8 @@
   0.0,
   0.0
  ],
- "seconds": 3.7
+ "seconds": 3.2,
+ "certified": true,
+ "lineup_model": "fast",
+ "milps": 11
 }

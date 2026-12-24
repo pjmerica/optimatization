@@ -103,6 +103,12 @@ def build(season: int, min_drafts_per_day: int = 10) -> None:
     else:
         need = min_drafts_per_day * 216 if src == "bbm" else 216
         days = sorted(per_day[per_day >= need].index)
+        if src == "bbm":
+            # picks are dated by pick time, so slow drafts still finishing can fill a day on which
+            # no draft started (2024: Sep 1-3, after the last BBM V draft started on Aug 31). Nobody
+            # could start a draft then: keep only days on which 10+ drafts started.
+            started = srcs.bbm_started_per_day(season)
+            days = [d for d in days if started.get(d, 0) >= min_drafts_per_day]
     day_ts = pd.to_datetime(pd.Series(days))
 
     # --- ADP per player per day -------------------------------------------------------------

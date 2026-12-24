@@ -744,12 +744,12 @@
         <tr><td>Return TD, fumble-recovery TD</td><td>6 (return yards score nothing)</td></tr></tbody></table>
       <h3>ADP by season</h3>
       <div class="scroll"><table><tbody>${srcs}</tbody></table></div>
-      <p>2021-2025: the ADP Underdog displayed on every Best Ball Mania pick. 2020 (BBM I): only the round each player went in is published, so ADP is
+      <p>2021-2025: the ADP Underdog displayed on every Best Ball Mania pick, median per day. A day counts when 10 or more drafts started on it; final ADP is the last such day (2024: Aug 31, the last BBM V draft start). 2020 (BBM I): only the round each player went in is published, so ADP is
         estimated as 12 &times; (average round &minus; 1) + 6.5. 2008-2019: Fantasy Football Calculator mock drafts (half-PPR from 2018, PPR 2010-2017,
         standard 2008-2009), with everyone on a week-1 roster whom the list missed available at any pick. 2026 (BBM VII) appears once week 17 has been played.</p>
       <h3>Known limits</h3>
       <ul>
-        <li>ADP is an average: a real draft can go either way. The +1 round rule shows how much that matters.</li>
+        <li>ADP is an average: at his ADP a player was still there in 55-70% of real drafts, and a round later almost never in rounds 1-4. &ldquo;+1 round&rdquo; is a ceiling, not a typical draft.</li>
         <li>2020 ADP is estimated from rounds (to within about half a round).</li>
         <li>2008-2019 ADP comes from FFC mock drafts taken in the last day or two before the season. Their lists end around pick 160, so in rounds 14-18
           every unlisted player on a week-1 roster counts as available ("not in list"); in an 18-round draft some of them would have gone before those picks.</li>

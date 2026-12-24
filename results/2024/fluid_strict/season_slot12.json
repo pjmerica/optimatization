@@ -719,7 +719,10 @@
   "optimal"
  ],
  "mip_gaps": [
-  1.9423410063917752e-15
+  0.0
  ],
- "seconds": 21.4
+ "seconds": 13.7,
+ "certified": true,
+ "lineup_model": "fast",
+ "milps": 4
 }

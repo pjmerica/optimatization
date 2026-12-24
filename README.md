@@ -78,7 +78,7 @@ Weekly stats: nflverse `stats_player_week_{season}.csv`.
 
 | Seasons | Source | Final | Fluid | Who could be drafted |
 |---|---|---|---|---|
-| 2021-2025 (BBM II-VI) | Underdog's pick-by-pick releases: the ADP Underdog displayed (`projection_adp`) on every pick, median per day | ADP on the last day with 10+ drafts' worth of picks (2024: Sep 3, see Known limits) | ADP on each day with 10+ drafts (May-Sept, ~130 days) | Drafted at least once in BBM. A player's ADP on a day is his ADP on the nearest day he was drafted, within 7 days; otherwise he was not in the pool that day |
+| 2021-2025 (BBM II-VI) | Underdog's pick-by-pick releases: the ADP Underdog displayed (`projection_adp`) on every pick, median per day | ADP on the last day on which 10+ drafts started (2024: Aug 31, see Known limits) | ADP on each day on which 10+ drafts started (May-Sept, ~130 days) | Drafted at least once in BBM. A player's ADP on a day is his ADP on the nearest day he was drafted, within 7 days; otherwise he was not in the pool that day |
 | 2020 (BBM I) | Underdog's BBM I release, which has only the **round** each player went in | ADP **estimated**: 12 x (average round - 1) + 6.5, from the drafts within 3 days; players only ever taken in round 18 get 216 (Underdog's own cap) | Same, per day (~56 days) | Drafted at least once in BBM I (James Robinson and Myles Gaskin never were) |
 | 2018-2019 | Fantasy Football Calculator half-PPR mock drafts, 12 teams | Their final ADP | - | FFC list, plus anyone on a 53-man roster or reserve list in his team's first game week, with ADP "undrafted" (available at any pick). Practice squads are left out: nflverse barely records them before ~2016, and no BBM II team ever drafted Cyril Grayson, a practice-squad player |
 | 2010-2017 | FFC **PPR** (no half-PPR before 2018) | as above | - | as above |
@@ -147,7 +147,7 @@ each group:
 
 | Published teams, 2021-2025 | Week 17 | Weeks 15-17 | Season |
 |---|---|---|---|
-| Final ADP, strict | 1 in 4 | 1 in 4 | 1 in 11 |
+| Final ADP, strict | 1 in 4 | 1 in 4 | 1 in 12 |
 | Final ADP, +1 round | 1 in 10^7 | 1 in 10^6.6 | 1 in 10^9 |
 | Fluid ADP, strict | 1 in 28 | 1 in 9 | 1 in 45 |
 | Fluid ADP, +1 round | 1 in 10^11 | 1 in 10^10 | 1 in 10^12 |
@@ -243,10 +243,11 @@ every player's weekly points, the weeks each one started and the draft day (flui
 - ADP is an average: at his ADP a player was still there in 55-70% of real drafts, and a round
   later almost never in rounds 1-4. "+1 round" is a ceiling, not a typical draft (see "How
   realistic is each team?").
-- 2024 final ADP comes from Sep 3. The last BBM V draft started Aug 31, and the slow drafts still
-  finishing make Sep 1-3 count as draft days (8,172 picks on Sep 3). 18 players differ by more than
-  3 picks from the ADP shown in the last drafts; one is on published teams (Chuba Hubbard, on all 72
-  final 2024 teams: 141.7 against 144.9, the published value is the stricter one).
+- BBM picks are dated by pick time, so slow drafts still finishing fill days after the last draft
+  started. A day counts only when 10 or more drafts started on it. This matters only in 2024: the
+  last BBM V draft started Aug 31, and Sep 1-3 held only late picks of slow drafts. Until
+  2026-12-23 they counted, and 2024's final ADP came from Sep 3 (18 players more than 3 picks from
+  the ADP shown in the last drafts; from Aug 31, 2; other seasons 4-12).
 - 2020 ADP is estimated from rounds (to within about half a round).
 - 2008-2019 ADP comes from FFC mock drafts (not best ball, PPR or standard before 2018), taken in
   the last day or two before the season. Their lists end around pick 160, so in rounds 14-18 every

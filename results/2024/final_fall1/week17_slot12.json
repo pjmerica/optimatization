@@ -5,7 +5,7 @@
  "slot": 12,
  "objective": "week17",
  "adp_source": "bbm",
- "draft_day": "2024-09-03",
+ "draft_day": "2024-08-31",
  "stages": [
   [
    17
@@ -223,7 +223,7 @@
    "player_id": "00-0039893",
    "name": "Brian Thomas Jr.",
    "pos": "WR",
-   "adp": 68.08,
+   "adp": 68.36,
    "points": {
     "1": 12.7,
     "2": 10.4,
@@ -267,7 +267,7 @@
    "player_id": "00-0033553",
    "name": "James Conner",
    "pos": "RB",
-   "adp": 74.88,
+   "adp": 74.91,
    "points": {
     "1": 17.8,
     "2": 18.9,
@@ -304,7 +304,7 @@
    "player_id": "00-0036442",
    "name": "Joe Burrow",
    "pos": "QB",
-   "adp": 90.33,
+   "adp": 90.01,
    "points": {
     "1": 8.06,
     "2": 17.22,
@@ -374,7 +374,7 @@
    "player_id": "00-0038597",
    "name": "Chase Brown",
    "pos": "RB",
-   "adp": 102.22,
+   "adp": 101.71,
    "points": {
     "1": 3.8,
     "2": 3.1,
@@ -412,7 +412,7 @@
    "player_id": "00-0039032",
    "name": "Tyjae Spears",
    "pos": "RB",
-   "adp": 111.74,
+   "adp": 111.27,
    "points": {
     "1": 5.2,
     "2": 4.1,
@@ -442,7 +442,7 @@
    "player_id": "00-0033106",
    "name": "Jared Goff",
    "pos": "QB",
-   "adp": 124.86,
+   "adp": 125.26,
    "points": {
     "1": 12.38,
     "2": 10.78,
@@ -476,7 +476,7 @@
    "player_id": "00-0036555",
    "name": "Chuba Hubbard",
    "pos": "RB",
-   "adp": 141.73,
+   "adp": 144.43,
    "points": {
     "1": 1.4,
     "2": 9.6,
@@ -514,7 +514,7 @@
    "player_id": "00-0030035",
    "name": "Adam Thielen",
    "pos": "WR",
-   "adp": 154.51,
+   "adp": 155.11,
    "points": {
     "1": 6.4,
     "2": 3.0,
@@ -550,7 +550,7 @@
    "player_id": "00-0038976",
    "name": "Marvin Mims Jr.",
    "pos": "WR",
-   "adp": 190.43,
+   "adp": 190.34,
    "points": {
     "1": 0.0,
     "2": 1.5,
@@ -586,7 +586,7 @@
    "player_id": "00-0033858",
    "name": "Jonnu Smith",
    "pos": "TE",
-   "adp": 190.9,
+   "adp": 190.84,
    "points": {
     "1": 1.2,
     "2": 8.3,
@@ -625,7 +625,7 @@
    "player_id": "00-0037809",
    "name": "Chig Okonkwo",
    "pos": "TE",
-   "adp": 210.87,
+   "adp": 211.02,
    "points": {
     "1": 8.5,
     "2": 3.1,
@@ -657,7 +657,7 @@
    "player_id": "00-0030061",
    "name": "Zach Ertz",
    "pos": "TE",
-   "adp": 213.93,
+   "adp": 213.66,
    "points": {
     "1": 4.3,
     "2": 8.2,
@@ -693,7 +693,7 @@
    "player_id": "00-0035208",
    "name": "Olamide Zaccheaus",
    "pos": "WR",
-   "adp": 215.89,
+   "adp": 215.7,
    "points": {
     "1": 2.0,
     "2": 2.9,
@@ -733,5 +733,8 @@
   0.0,
   0.0
  ],
- "seconds": 0.8
+ "seconds": 1.0,
+ "certified": true,
+ "lineup_model": "fast",
+ "milps": 3
 }
